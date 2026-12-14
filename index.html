@@ -290,13 +290,15 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 /* queens */
 .q{touch-action:none}
 .q svg.regions{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.q .cell{font-size:clamp(18px,6vw,28px)}
+.q .cell svg.hat{width:76%;height:76%;filter:drop-shadow(0 1px 0 #0003)}
+.q .cell.bad svg.hat path{fill:#7a1210}
 .q .x{color:#00000055;font-size:clamp(14px,4vw,20px)}
 .q .bad{color:var(--red)!important}
 /* tango */
 .badge{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #8a7f6b;font:700 13px/16px Nunito,sans-serif;text-align:center;color:#6b604c;pointer-events:none;z-index:2}
 .t{touch-action:none}.t .giv{background:#efeae0}
 .t .cell.bad{background:#ffc9c3}
-.t svg{width:62%;height:62%}
+.t svg{width:70%;height:70%}
 /* zip */
 .z{touch-action:none}
 .z .cell{background:transparent}
@@ -395,8 +397,9 @@ body.insheet #bMute{display:none}
 .sheet .s{--reserve:320px}.sheet .w{--reserve:390px}
 .endclue{display:none;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#ffd76a;color:#1b2333;font:700 16px/1.35 Fredoka,sans-serif;animation:pop .4s}
 .endclue.on{display:block}
+.wiped{transition:transform .25s,opacity .25s!important;transform:scale(.6)!important;opacity:.15!important}
 /* The Note: torn scraps on a board, handwritten */
-.notebd{position:relative;height:330px;margin:0 0 6px;border-radius:12px;background:#ffffff0d;border:2px dashed #ffffff2a;overflow:hidden;touch-action:none}
+.notebd{position:relative;height:max(340px,calc(100dvh - 330px));margin:0 0 6px;border-radius:12px;background:#ffffff0d;border:2px dashed #ffffff2a;overflow:hidden;touch-action:none}
 .noteempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;color:var(--mute);pointer-events:none}
 .noteempty b{font:700 30px Caveat,cursive;color:#ffe680}
 .noteempty span{font:600 20px/1.2 Caveat,cursive}
@@ -853,6 +856,39 @@ function closeSheet() {
   if (j) requestAnimationFrame(() => requestAnimationFrame(() => dropLock(j)));
 }
 $("#bBack").onclick = () => { tick(); save(); closeSheet(); };
+/* --- little sounds and buzzes for every move (buzz works on Android; iPhones ignore it) --- */
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+function blip(freq, dur = .06, type = "sine", vol = .08, delay = 0, slideTo = 0) {
+  const ac = actx(); if (!ac) return; const t = ac.currentTime + .005 + delay;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+function hiss(dur = .12, from = 3500, to = 600, vol = .07, delay = 0) {
+  const ac = actx(); if (!ac) return; const t = ac.currentTime + .005 + delay;
+  const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, dur + .05);
+  const f = ac.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  n.connect(f); f.connect(g); g.connect(ac.destination); n.start(t); n.stop(t + dur + .05);
+}
+const SFX = {
+  tick: (k = 0) => { blip(420 + Math.min(k, 36) * 18, .05, "triangle", .07); buzz(6); },          // zip: each square, rising
+  node: () => { blip(880, .18, "sine", .1); blip(1320, .22, "sine", .07, .05); buzz(22); },        // zip: reached a number
+  back: () => { blip(360, .05, "sine", .05, 0, 260); buzz(4); },                                  // stepping back
+  mark: () => { blip(1500, .025, "square", .03); buzz(5); },                                      // queens ✕
+  hat: () => { [1568, 2093, 2637].forEach((f, k) => blip(f, .16, "sine", .07, k * .045)); buzz(18); }, // queens: santa hat, sleigh bells
+  clear: () => { blip(500, .06, "sine", .05, 0, 300); buzz(4); },
+  flake: () => { blip(2350, .09, "sine", .06); blip(3135, .12, "sine", .04, .03); buzz(8); },      // tango: snowflake twinkle
+  tree: () => { blip(220, .1, "triangle", .12, 0, 180); hiss(.05, 900, 500, .04); buzz(14); },     // tango: tree knock
+  pick: () => { blip(760, .025, "sine", .04); buzz(3); },                                         // sudoku: select a square
+  num: v => { blip(392 * Math.pow(2, (v - 1) / 6), .08, "triangle", .09); buzz(9); },             // sudoku: place a number
+  unit: () => { [659, 784, 988].forEach((f, k) => blip(f, .2, "sine", .07, k * .07)); buzz([10, 40, 10]); }, // sudoku: row/col/box done
+  hint: () => { [1319, 1760, 2349, 2794].forEach((f, k) => blip(f, .18, "sine", .05, k * .05)); buzz(12); },
+  undo: () => { hiss(.16, 2600, 700, .07); buzz(8); },                                            // eraser swipe
+  wipe: k => { blip(700 - k * 12, .035, "triangle", .05); hiss(.04, 2400, 1400, .03); }
+};
+
 /* --- the note's scraps: earned in other puzzles, collected in the tray --- */
 const SCRAPS = ["zip", "sudoku", "queens", "climb", "wend"];
 const SCRAP_HINT = {
@@ -926,19 +962,30 @@ document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
   api.key(e);
 });
-$("#tbUndo").onclick = () => { if (!api.done && api.undo) api.undo(); };
+$("#tbUndo").onclick = () => { if (!api.done && api.undo) { SFX.undo(); api.undo(); } };
 const PENALTY = 15000;
 $("#tbHint").onclick = () => {
   if (api.done || !api.hint || Date.now() < hintAt) return;
-  api.hint(); hintAt = Date.now() + 10000; tools();
+  SFX.hint(); api.hint(); hintAt = Date.now() + 10000; tools();
   st.times = st.times || {}; st.hints = st.hints || {};
   st.times[cur] = (st.times[cur] || 0) + PENALTY;
   st.hints[cur] = (st.hints[cur] || 0) + 1; save(); drawClock();
   const f = el("span", "penalty", "+0:15"); $("#shTime").appendChild(f); setTimeout(() => f.remove(), 1400);
 };
+// reset clears the board piece by piece, then starts the puzzle fresh
+function wipeAndReset() {
+  const body = $("#shBody");
+  const items = [...body.querySelectorAll(".board .cell, .word input, .scrap, .pp div.on, .dial div")].filter(e =>
+    !e.classList.contains("giv") && !e.classList.contains("blk") && (e.value || e.textContent.trim() && !e.querySelector(".num") || e.style.background || e.classList.contains("scrap")));
+  const id = cur, step = Math.max(18, Math.min(45, 700 / Math.max(1, items.length)));
+  body.querySelectorAll(".board svg.path, .z svg polyline").forEach(e => e.style.transition = "opacity .4s");
+  items.forEach((e, k) => setTimeout(() => { e.classList.add("wiped"); SFX.wipe(k % 20); }, k * step));
+  setTimeout(() => { body.querySelectorAll(".board svg.path").forEach(e => e.style.opacity = 0); }, 120);
+  setTimeout(() => { if (cur === id) { hiss(.25, 1800, 500, .05); openPuzzle(id); } }, items.length * step + 260);
+}
 $("#tbReset").onclick = () => {
   if (api.done) return;
-  if (Date.now() - resetArm < 3000) { openPuzzle(cur); return; }
+  if (Date.now() - resetArm < 3000) { resetArm = 0; $("#tbReset").textContent = "Reset"; wipeAndReset(); return; }
   resetArm = Date.now(); $("#tbReset").textContent = "Tap again";
   setTimeout(() => { if (Date.now() - resetArm >= 2900) $("#tbReset").textContent = "Reset"; }, 3000);
 };
@@ -968,7 +1015,7 @@ const BUILD = {};
 
 /* QUEENS */
 BUILD.queens = (b, done) => {
-  rules(b, "Place one crown in every row, every column and every colour region. Crowns can't touch each other, not even diagonally. Tap once for ✕, twice for a crown. Drag your finger to ✕ several squares.");
+  rules(b, "Place one Santa hat in every row, every column and every colour region. Hats can't touch each other, not even diagonally. Tap once for ✕, twice for a hat. Drag your finger to ✕ several squares.");
   const n = 7, reg = P.queens.regions, sol = P.queens.solution;
   const cols = ["#f4a6a0","#ffd28a","#bfe3a5","#a7d3f5","#d3b8f0","#f7b9da","#c9c3b4"];
   const g = Array(n*n).fill(0);
@@ -1002,14 +1049,15 @@ BUILD.queens = (b, done) => {
     startI = last = i; const old = g[i];
     g[i] = (old + 1) % 3;
     mode = old === 0 ? "x" : old === 1 ? "erase" : "none";
+    (g[i] === 1 ? SFX.mark : g[i] === 2 ? SFX.hat : SFX.clear)();
     draw();
   });
   bd.addEventListener("pointermove", e => {
     if (!mode || mode === "none" || fin) return;
     const i = cellAt(bd, n, e); if (i == null || i === last) return; last = i;
     if (mode === "erase" && g[startI] === 2) g[startI] = 0;
-    if (mode === "x" && g[i] === 0) g[i] = 1;
-    if (mode === "erase" && g[i] === 1) g[i] = 0;
+    if (mode === "x" && g[i] === 0) { g[i] = 1; SFX.mark(); }
+    if (mode === "erase" && g[i] === 1) { g[i] = 0; SFX.clear(); }
     draw();
   });
   const end = () => { if (mode) H.save(); mode = null; };
@@ -1021,7 +1069,7 @@ BUILD.queens = (b, done) => {
       const ra = Math.floor(a/n), ca = a%n, rc = Math.floor(c/n), cc = c%n;
       if (ra === rc || ca === cc || reg[ra][ca] === reg[rc][cc] || (Math.abs(ra-rc) <= 1 && Math.abs(ca-cc) <= 1)) { bad.add(a); bad.add(c); }
     }
-    cells.forEach((ce, i) => { ce.innerHTML = g[i] === 2 ? "♛" : g[i] === 1 ? '<span class="x">✕</span>' : ""; ce.classList.toggle("bad", bad.has(i)); });
+    cells.forEach((ce, i) => { ce.innerHTML = g[i] === 2 ? HAT : g[i] === 1 ? '<span class="x">✕</span>' : ""; ce.classList.toggle("bad", bad.has(i)); });
     const sq = 3 * n + sol[3];
     if (g[sq] === 2 && !bad.has(sq)) earnScrap("queens", cells[sq]);
     if (!fin && qs.length === n && !bad.size) { fin = true; stt.textContent = ""; done(); }
@@ -1043,17 +1091,18 @@ BUILD.queens = (b, done) => {
 };
 
 /* TANGO */
-const SUN = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#f5a524" stroke="#c97c0a" stroke-width="1.5"/></svg>';
-const MOON = '<svg viewBox="0 0 20 20"><path d="M13 2.5a8 8 0 1 0 4.5 12A6.5 6.5 0 0 1 13 2.5z" fill="#3a6fd8" stroke="#244c9e" stroke-width="1.5"/></svg>';
+const HAT = '<svg class="hat" viewBox="0 0 32 32" aria-label="Santa hat"><path d="M5 23 C7 13 13 6 21 5 C25 5 27 8 26 12 C24 10 22 10 20 12 C19 16 21 20 22 23 Z" fill="#d6342c" stroke="#8e1b16" stroke-width="1.2"/><rect x="3" y="21.5" width="21" height="6" rx="3" fill="#fff" stroke="#c9d6e2"/><circle cx="26.5" cy="12.5" r="3.4" fill="#fff" stroke="#c9d6e2"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" aria-label="Snowflake"><g stroke="#3a8fd8" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4 10.6l3.2-.6-1-3.1M20 13.4l-3.2.6 1 3.1M4 13.4l3.2.6-1 3.1M20 10.6l-3.2-.6 1-3.1"/></g></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-label="Christmas tree"><path d="M12 1.5 4.5 10h3L4 15h4.2L4.5 20h15L15.8 15H20l-3.5-5h3z" fill="#2f8a4e" stroke="#1d5c33" stroke-width="1"/><rect x="10.4" y="20" width="3.2" height="3" fill="#7a3f1c"/><circle cx="9.5" cy="12" r="1.1" fill="#f2b632"/><circle cx="14.6" cy="16.5" r="1.1" fill="#d6342c"/><circle cx="12.6" cy="8.5" r="1" fill="#d6342c"/><path d="m12 .3.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="#f2b632"/></svg>';
 BUILD.tango = (b, done) => {
-  rules(b, "Fill the grid with suns and moons. Each row and column gets 3 of each, with no more than 2 of the same side by side. = means the two cells match, × means they're opposite. Tap to cycle.");
+  rules(b, "Fill the grid with snowflakes and Christmas trees. Each row and column gets 3 of each, with no more than 2 of the same side by side. = means the two cells match, × means they're opposite. Tap to cycle.");
   const n = 6, giv = P.tango.givens, sol = P.tango.solution, cons = P.tango.cons;
   const g = giv.slice();
   const bd = el("div", "board t"); bd.style.gridTemplateColumns = bd.style.gridTemplateRows = `repeat(${n},minmax(0,1fr))`;
   const H = mkHist(() => g, v => { v.forEach((x, i) => g[i] = x); draw(); });
   const cells = g.map((v, i) => {
     const ce = el("button", "cell" + (giv[i] ? " giv" : ""));
-    if (!giv[i]) ce.addEventListener("pointerdown", e => { e.preventDefault(); if (fin) return; g[i] = (g[i] + 1) % 3; draw(); H.save(); });
+    if (!giv[i]) ce.addEventListener("pointerdown", e => { e.preventDefault(); if (fin) return; g[i] = (g[i] + 1) % 3; (g[i] === 1 ? SFX.flake : g[i] === 2 ? SFX.tree : SFX.clear)(); draw(); H.save(); });
     bd.appendChild(ce); return ce;
   });
   cons.forEach(([a, c, t]) => {
@@ -1131,12 +1180,12 @@ BUILD.zip = (b, done) => {
     const k = path.indexOf(i);
     if (k >= 0) {
       if (tap) { path = path.slice(0, k + 1); draw(); }          // a deliberate tap on the line cuts back to it
-      else if (k === path.length - 2) { path.pop(); draw(); }    // dragging back along the line undoes one square
+      else if (k === path.length - 2) { path.pop(); SFX.back(); draw(); }    // dragging back along the line undoes one square
       return;                                                    // brushing over older parts of the line does nothing
     }
     if (!adj(last, i)) return;
     if (nums[i] && nums[i] !== nextNum()) return;
-    path.push(i); draw();
+    path.push(i); (nums[i] ? SFX.node : () => SFX.tick(path.length))(); draw();
   }
   let down = false;
   bd.addEventListener("pointerdown", e => { down = true; try { bd.setPointerCapture(e.pointerId); } catch (x) {} step(cellAt(bd, n, e), true); });
@@ -1185,7 +1234,7 @@ BUILD.sudoku = (b, done) => {
   const cells = g.map((v, i) => {
     const r = Math.floor(i/6), c = i % 6;
     const ce = el("button", "cell" + (puz[i] ? " giv" : "") + (c === 2 ? " rb" : "") + (r === 1 || r === 3 ? " bb" : ""));
-    ce.addEventListener("pointerdown", e => { e.preventDefault(); if (fin) return; sel = i; draw(); });
+    ce.addEventListener("pointerdown", e => { e.preventDefault(); if (fin) return; sel = i; SFX.pick(); draw(); });
     bd.appendChild(ce); return ce;
   });
   b.appendChild(bd);
@@ -1195,7 +1244,19 @@ BUILD.sudoku = (b, done) => {
   function place(v) {
     if (sel < 0 || puz[sel] || fin) return;
     if (v && g[sel] !== v && 6 - g.filter(x => x === v).length <= 0) return;   // all six already placed
-    g[sel] = v; draw(); H.save();
+    const before = doneUnits(); g[sel] = v; draw(); H.save();
+    if (!v) SFX.clear(); else if (doneUnits() > before) SFX.unit(); else SFX.num(v);
+  }
+  // how many rows, columns and boxes are complete and correct
+  function doneUnits() {
+    let n = 0; const ok = idx => idx.every(i => g[i] === sol[i]);
+    for (let k = 0; k < 6; k++) {
+      if (ok([0,1,2,3,4,5].map(c => k * 6 + c))) n++;
+      if (ok([0,1,2,3,4,5].map(r => r * 6 + k))) n++;
+      const br = Math.floor(k / 2) * 2, bc = (k % 2) * 3;
+      if (ok([0,1].flatMap(r => [0,1,2].map(c => (br + r) * 6 + bc + c)))) n++;
+    }
+    return n;
   }
   b.appendChild(pad);
   const stt = status(b); let fin = false;

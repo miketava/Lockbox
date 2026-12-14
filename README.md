@@ -19,8 +19,8 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
    | # | Puzzle | Style |
    |---|--------|-------|
    | 1 | The Note | Escape-room combination lock |
-   | 2 | Queens | One crown per row, column and colour region |
-   | 3 | Tango | Balance suns and moons |
+   | 2 | Queens | One Santa hat per row, column and colour region |
+   | 3 | Tango | Balance snowflakes and Christmas trees |
    | 4 | Zip | One path through every square, numbers in order |
    | 5 | Crossclimb | Word ladder |
    | 6 | Mini Sudoku | 6×6 sudoku |
@@ -44,6 +44,8 @@ Every puzzle has a bottom bar:
 - **Reset** clears the puzzle and asks for a second tap to confirm.
 
 The **i** button in the header shows how to play.
+
+Every move has its own little sound, and on Android a short vibration: ticks along a Zip path, sleigh bells for a Santa hat, a twinkle or a knock in Tango, tones and chimes in Sudoku. Reset clears the board one piece at a time.
 
 ---
 
