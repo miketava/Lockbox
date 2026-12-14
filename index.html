@@ -741,8 +741,7 @@ function openPuzzle(id) {
   api.done = false;
   $("#tbUndo").style.display = api.undo ? "" : "none";
   $("#rulesBox").classList.remove("on");
-  st.seen = st.seen || [];
-  if (!st.seen.includes(id)) { st.seen.push(id); save(); showRules(); }
+
   resetArm = 0; $("#tbReset").textContent = "Reset";
   if (st.test) { const sk = el("button", "cbtn", "Skip (test mode)"); sk.style.marginTop = "18px"; sk.style.width = "100%"; sk.onclick = () => { sk.remove(); solved(id); }; body.appendChild(sk); }
   $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0;
