@@ -27,7 +27,7 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
    | 7 | Pinpoint | Guess the category |
    | 8 | Wend | Find the words that fill the grid |
 
-4. **The Note** can be opened at any time but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray at the bottom of the screen. Back in The Note, they appear out of order and can be dragged into place.
+4. **The Note** can be opened at any time but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray (bottom of the box screen, or beside the timer inside a puzzle). Back in The Note, new scraps arrive crumpled; a few taps smooth each one out, and they can be dragged into place.
 5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
 6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
 
@@ -39,8 +39,8 @@ There's a 10-minute limit across all puzzles. The clock only runs while a puzzle
 
 Every puzzle has a bottom bar:
 
-- **Undo** steps back one move.
-- **Hint** has a 10-second cooldown between uses.
+- **Undo** steps back one move. Undo and Reset cost no time.
+- **Hint** has a 10-second cooldown between uses, and each hint adds 15 seconds to that puzzle's time (and the box clock).
 - **Reset** clears the puzzle and asks for a second tap to confirm.
 
 The **i** button in the header shows how to play.

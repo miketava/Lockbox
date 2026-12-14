@@ -280,7 +280,9 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .status{min-height:1.6em;margin-top:12px;font-weight:800;text-align:center}
 .status.bad{color:var(--red)}
 .win{display:none;margin-top:16px;padding:16px;border-radius:16px;background:var(--ok);color:#fff;text-align:center}
-.win.on{display:block;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.win.on{display:block;animation:winpop .5s cubic-bezier(.3,1.5,.5,1)}
+.sheet .win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,88vw);margin:0;z-index:30;padding:22px 18px;box-shadow:0 0 0 100vmax #000a,0 12px 40px #000a}
+@keyframes winpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 .win h3{font-size:24px}
 .win button{margin-top:10px;min-height:46px;padding:0 22px;border-radius:12px;background:#fff;color:#1a6b45;font:700 17px Fredoka,sans-serif}
 .shake{animation:shake .4s}
@@ -376,12 +378,15 @@ button{touch-action:manipulation}
 .sh-top h2{color:var(--ink)}
 .sh-top>button,.sh-foot .tools button{background:#ffffff17!important;color:var(--ink)!important}
 .sheet{position:fixed}
-.sh-top{display:grid!important;grid-template-columns:44px 1fr 40px 40px;align-items:center;gap:8px;padding:8px 12px!important}
+.sh-top{display:grid!important;grid-template-columns:44px 62px 1fr 40px 40px;align-items:center;gap:8px;padding:8px 12px!important}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #shTime{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:auto!important;padding:0!important;line-height:1.05}
 #shTime b{font:700 28px Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 #shTime small{font:600 13px Fredoka,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
 #shTime small.over{color:#ff8a80}
+#shTime{position:relative}
+.penalty{position:absolute;left:100%;top:2px;margin-left:6px;font:700 16px Fredoka,sans-serif;color:#ff8a80;white-space:nowrap;animation:penf 1.4s ease-out forwards}
+@keyframes penf{0%{opacity:0;transform:translateY(6px)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #shTime.hurry small{color:#ffb4a8;animation:hurry .9s ease-in-out infinite}
 #bMute2{width:40px!important;height:40px!important;border-radius:50%!important;font-size:17px!important}
 body.insheet #bMute{display:none}
@@ -391,11 +396,17 @@ body.insheet #bMute{display:none}
 .endclue{display:none;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#ffd76a;color:#1b2333;font:700 16px/1.35 Fredoka,sans-serif;animation:pop .4s}
 .endclue.on{display:block}
 /* The Note: torn scraps on a board, handwritten */
-.notebd{position:relative;height:300px;margin:0 0 6px;border-radius:12px;background:#ffffff0d;border:2px dashed #ffffff2a;overflow:hidden;touch-action:none}
+.notebd{position:relative;height:330px;margin:0 0 6px;border-radius:12px;background:#ffffff0d;border:2px dashed #ffffff2a;overflow:hidden;touch-action:none}
 .noteempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;color:var(--mute);pointer-events:none}
 .noteempty b{font:700 30px Caveat,cursive;color:#ffe680}
 .noteempty span{font:600 20px/1.2 Caveat,cursive}
 .scrap{position:absolute;width:72%;padding:12px 16px 14px;background:#fff3a8;color:#2a2416;font:700 20px/1.15 Caveat,cursive;transform:rotate(var(--r));box-shadow:0 4px 10px #0006;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .15s}
+.scrap.crumpled{clip-path:none!important;font-size:0!important;line-height:0;overflow:hidden;width:calc(24% + 8% * var(--p));aspect-ratio:1;padding:0;border-radius:calc(48% - 18% * var(--p));color:transparent;
+  transform:rotate(calc(var(--r) * 5 + 90deg * var(--p)));
+  background:repeating-conic-gradient(from 17deg at 46% 52%,#0000001f 0 9deg,#ffffff40 9deg 21deg,#0000000d 21deg 34deg),radial-gradient(circle at 35% 30%,#fffbd8,#f2dd73 70%);box-shadow:0 6px 12px #0007,inset 0 0 14px #0003;transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .35s,border-radius .35s}
+.scrap.crumpled .g{color:transparent;font-size:0}
+.scrap.crumpled::after{content:"tap";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34px Caveat,cursive;color:#8a6a1acc}
+.scrap{transition:transform .35s cubic-bezier(.3,1.6,.5,1),border-radius .35s,color .4s .2s}
 .scrap.lift{transform:rotate(0deg) scale(1.05);cursor:grabbing}
 .scrap .g{display:inline-block;font:700 24px Caveat,cursive;letter-spacing:3px;margin-right:4px;color:#b3262a}
 .notecount{margin:0 0 10px;text-align:center;font:700 20px Caveat,cursive;color:#ffe680}
@@ -408,7 +419,11 @@ body.insheet #bMute{display:none}
 #bin svg{width:34px;height:34px}
 #bin.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
 @keyframes bump{40%{transform:scale(1.25)}}
-body.insheet #bin{bottom:calc(84px + env(safe-area-inset-bottom))}
+body.insheet #bin{display:none!important}
+#bin2{display:flex;align-items:center;gap:2px;height:40px;padding:0 6px 0 2px;border-radius:20px;background:#ffffff17;color:var(--ink);font:700 14px Fredoka,sans-serif}
+#bin2 svg{width:28px;height:28px}
+#bin2.off{visibility:hidden}
+#bin2.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
 .flynote{position:fixed;z-index:95;width:54px;height:44px;margin:-22px 0 0 -27px;background:#fff3a8;border-radius:2px;box-shadow:0 4px 12px #0007;pointer-events:none;
   background-image:repeating-linear-gradient(#0000 0 9px,#c9a22755 9px 10px);transition:transform .95s cubic-bezier(.45,-.25,.3,1),opacity .3s .8s}
 .scanbar{margin:22px 0 0}
@@ -452,14 +467,14 @@ body.insheet #bin{bottom:calc(84px + env(safe-area-inset-bottom))}
 .sheet .dial button{background:#ffffff17;color:var(--ink)}.sheet .dial div{background:#06122a;border:2px solid #ffffff22}
 .sheet .ctrls .cbtn[style]{background:var(--gold)!important;color:#2a1a00!important}
 .sheet .wrow b{background:#ffffff1a;color:var(--ink)}
-.sheet .win{box-shadow:0 8px 30px #0008}
+
 body.insheet main{visibility:hidden}
 body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;height:40px;font-size:16px}
 .sheet .note{color:#1b2333}
 .sheet .note .g{background:#0000001a}
 </style>
 <div class="sheet" id="sheet">
-  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><div id="shTime"></div><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
+  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
   <div class="sh-body" id="shBody"></div>
   <div class="sh-foot"><div class="tools"><button id="tbUndo">Undo</button><button id="tbHint">Hint</button><button id="tbReset">Reset</button></div></div>
   <div id="rulesBox"><div><h3 id="rbTitle"></h3><p id="rbText"></p><button class="btn" id="rbOk">Got it</button></div></div>
@@ -518,7 +533,7 @@ function drawLocks(keep) {
   $("#locks").innerHTML = LOCKS.map(l => {
     const s = st.solved.includes(l.id) && l.id !== keep, f = st.found.includes(l.id) || st.test || l.open;
     const cls = s ? "gone" : f ? "found" : "hidden";
-    return `<button class="lk ${cls}" data-id="${l.id}" style="left:${l.x}%;top:${l.y}%;--r:${l.r}deg" aria-label="${f ? l.name : 'Locked'}">${lockSvg(l.art)}<span class="tag">${f ? l.name : LOCKS.indexOf(l) + 1}</span></button>`;
+    return `<button class="lk ${cls}" data-id="${l.id}" style="left:${l.x}%;top:${l.y}%;--r:${l.r}deg" aria-label="${f ? l.name : 'Locked'}">${lockSvg(l.art)}<span class="tag">${l.id === "escape" && (st.noteSeen || (st.scraps || []).length) ? `${l.name} · ${(st.scraps || []).length}/${SCRAPS.length}` : f ? l.name : LOCKS.indexOf(l) + 1}</span></button>`;
   }).join("");
   const n = st.solved.length;
   const T = LOCKS.length;
@@ -814,10 +829,11 @@ document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
 /* --- puzzle sheet --- */
 let cur = null, api = {}, hintAt = 0, resetArm = 0;
 function openPuzzle(id) {
-  cur = id; lastTick = Date.now(); if (curTrack !== "puzzles") music("puzzles");
+  cur = id; lastTick = Date.now(); if (id === "escape" && !st.noteSeen) { st.noteSeen = true; save(); } if (curTrack !== "puzzles") music("puzzles");
   const l = LOCKS.find(l => l.id === id);
   $("#shTitle").textContent = l.name;
   const body = $("#shBody"); body.innerHTML = "";
+  document.querySelectorAll("#sheet > .win").forEach(w => w.remove());
   api = BUILD[id](body, () => solved(id)) || {};
   api.done = false;
   $("#tbUndo").style.display = api.undo ? "" : "none";
@@ -857,14 +873,15 @@ function eureka() {
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t.tm); t.tm = setTimeout(() => t.classList.remove("on"), 2200); }
 function drawBin() {
   const n = (st.scraps || []).length;
-  $("#binN").textContent = `${n}/${SCRAPS.length}`;
+  $("#binN").textContent = $("#binN2").textContent = `${n}/${SCRAPS.length}`;
+  $("#bin2").classList.toggle("off", !!(st.solved.includes("escape") || st.started));
   $("#bin").classList.toggle("on", !st.solved.includes("escape") && !st.started);
 }
 function earnScrap(k, from) {
   st.scraps = st.scraps || [];
   if (st.scraps.includes(k) || st.solved.includes("escape")) return;
   st.scraps.push(k); save(); drawBin(); eureka();
-  const bin = $("#bin"), br = bin.getBoundingClientRect();
+  const bin = document.body.classList.contains("insheet") ? $("#bin2") : $("#bin"), br = bin.getBoundingClientRect();
   const fr = from && from.getBoundingClientRect ? from.getBoundingClientRect() : {left: innerWidth / 2 - 20, top: innerHeight / 2 - 20, width: 40, height: 40};
   const n = el("div", "flynote"), x0 = fr.left + fr.width / 2, y0 = fr.top + fr.height / 2;
   n.style.left = x0 + "px"; n.style.top = y0 + "px"; n.style.transform = "scale(.2) rotate(-20deg)"; document.body.appendChild(n);
@@ -875,6 +892,7 @@ function earnScrap(k, from) {
   setTimeout(() => { n.remove(); bin.classList.remove("bump"); void bin.offsetWidth; bin.classList.add("bump"); }, 1250);
   toast("A scrap of the note!");
 }
+$("#bin2").onclick = () => { if (cur !== "escape") { closeSheet(); setTimeout(() => openPuzzle("escape"), 50); } };
 $("#bin").onclick = () => {
   if (cur) return;
   openPuzzle("escape");
@@ -889,10 +907,10 @@ function solved(id) {
   const w = document.createElement("div"); w.className = "win on";
   const left = LOCKS.length - st.solved.length;
   const t = (st.times || {})[id] || 0, rem = LIMIT - totalMs();
-  w.innerHTML = `<h3>Click! Lock open.</h3><div>Solved in ${fmt(t)}. ${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
+  const h = (st.hints || {})[id] || 0;
+  w.innerHTML = `<h3>Click! Lock open.</h3><div>Solved in ${fmt(t)}${h ? ` · ${h} hint${h > 1 ? "s" : ""} used (+${fmt(h * PENALTY)})` : ""}. ${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
   w.querySelector("button").onclick = closeSheet;
-  $("#shBody").appendChild(w);
-  setTimeout(() => w.scrollIntoView({behavior:"smooth", block:"center"}), 50);
+  $("#sheet").appendChild(w);
 }
 /* toolbar: undo, hint (10 s cooldown), reset this puzzle */
 function tools() {
@@ -909,9 +927,14 @@ document.addEventListener("keydown", e => {
   api.key(e);
 });
 $("#tbUndo").onclick = () => { if (!api.done && api.undo) api.undo(); };
+const PENALTY = 15000;
 $("#tbHint").onclick = () => {
   if (api.done || !api.hint || Date.now() < hintAt) return;
   api.hint(); hintAt = Date.now() + 10000; tools();
+  st.times = st.times || {}; st.hints = st.hints || {};
+  st.times[cur] = (st.times[cur] || 0) + PENALTY;
+  st.hints[cur] = (st.hints[cur] || 0) + 1; save(); drawClock();
+  const f = el("span", "penalty", "+0:15"); $("#shTime").appendChild(f); setTimeout(() => f.remove(), 1400);
 };
 $("#tbReset").onclick = () => {
   if (api.done) return;
@@ -1451,31 +1474,57 @@ BUILD.escape = (b, done) => {
       let pos = st.scrapPos[k];
       // each scrap gets its own row, but the rows are shuffled so the note arrives out of order
       const ROW = {zip: 3, sudoku: 0, queens: 4, climb: 1, wend: 2};
-      if (!pos) { pos = st.scrapPos[k] = {x: 1 + Math.random() * 26, y: 2 + ROW[k] * 18 + Math.random() * 4, r: Math.round(Math.random() * 12 - 6)}; save(); }
+      if (!pos) { pos = st.scrapPos[k] = {x: 1 + Math.random() * 26, y: 2 + ROW[k] * 16 + Math.random() * 4, r: Math.round(Math.random() * 12 - 6)}; save(); }
       const sc = el("div", "scrap");
       sc.style.left = pos.x + "%"; sc.style.top = pos.y + "%"; sc.style.setProperty("--r", pos.r + "deg"); sc.style.clipPath = torn(i);
       sc.innerHTML = `<span class="g">${g}</span> ${fbTxt(f)}`;
-      board.appendChild(sc); drag(sc, k);
+      board.appendChild(sc); crumple(sc, k); drag(sc, k);
     });
     count.textContent = got.length < SCRAPS.length ? `${got.length} of ${SCRAPS.length} scraps found` : "All the scraps are here. Piece it together!";
   }
-  // drag scraps anywhere on the board
+  // new scraps arrive crumpled: 2-4 taps to smooth one out (saved, so it stays smooth)
+  const need = k => 2 + (k.charCodeAt(0) + k.length) % 3;
+  function crumple(sc, k) {
+    st.unravel = st.unravel || {};
+    const p = Math.min(1, (st.unravel[k] || 0) / need(k));
+    sc.classList.toggle("crumpled", p < 1); sc.style.setProperty("--p", p.toFixed(2));
+  }
+  function crinkle(big) {
+    const ac = actx(); if (!ac) return; const t = ac.currentTime + .01;
+    for (let i = 0; i < (big ? 9 : 5); i++) {
+      const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, .05);
+      const f = ac.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2500 + Math.random() * 3000;
+      const g = ac.createGain(), at = t + i * .025 + Math.random() * .02;
+      g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.15, at + .004); g.gain.exponentialRampToValueAtTime(.0001, at + .04);
+      n.connect(f); f.connect(g); g.connect(ac.destination); n.start(at); n.stop(at + .05);
+    }
+  }
+  // drag scraps anywhere on the board; a tap (no drag) smooths out a crumpled one
   function drag(sc, k) {
     let start = null;
     sc.addEventListener("pointerdown", e => {
       e.preventDefault(); try { sc.setPointerCapture(e.pointerId); } catch (x) {}
       const r = board.getBoundingClientRect();
-      start = {x: e.clientX, y: e.clientY, px: st.scrapPos[k].x, py: st.scrapPos[k].y, w: r.width, h: r.height};
+      start = {x: e.clientX, y: e.clientY, px: st.scrapPos[k].x, py: st.scrapPos[k].y, w: r.width, h: r.height, moved: 0};
       sc.style.zIndex = ++zTop; sc.classList.add("lift");
     });
     sc.addEventListener("pointermove", e => {
       if (!start) return;
       const p = st.scrapPos[k];
+      start.moved = Math.max(start.moved, Math.hypot(e.clientX - start.x, e.clientY - start.y));
       p.x = Math.max(-8, Math.min(40, start.px + (e.clientX - start.x) / start.w * 100));
       p.y = Math.max(-4, Math.min(86, start.py + (e.clientY - start.y) / start.h * 100));
       sc.style.left = p.x + "%"; sc.style.top = p.y + "%";
     });
-    const end = () => { if (!start) return; start = null; sc.classList.remove("lift"); save(); };
+    const end = () => {
+      if (!start) return;
+      const tap = start.moved < 8; start = null; sc.classList.remove("lift");
+      if (tap && sc.classList.contains("crumpled")) {
+        st.unravel = st.unravel || {}; st.unravel[k] = (st.unravel[k] || 0) + 1;
+        crumple(sc, k); crinkle(!sc.classList.contains("crumpled"));
+      }
+      save();
+    };
     sc.addEventListener("pointerup", end); sc.addEventListener("pointercancel", end);
   }
   layout();
