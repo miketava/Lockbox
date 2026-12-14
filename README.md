@@ -14,7 +14,7 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
 
 1. **Code 0** is scanned with the phone's normal camera and opens the page.
 2. **The title screen** is frosted over. Wipe the frost away with a finger, then tap **Tap to start**.
-3. **Codes 1–8** are scanned inside the game, in order. Each one unlocks a puzzle:
+3. **Codes 2–8** are scanned inside the game with the **Scan a code** button, which opens a full-screen scanner. They can be found in any order. Each one unlocks a puzzle. **The Note** (lock 1, in the middle of the box) needs no code and is open from the start:
 
    | # | Puzzle | Style |
    |---|--------|-------|
@@ -27,7 +27,7 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
    | 7 | Pinpoint | Guess the category |
    | 8 | Wend | Find the words that fill the grid |
 
-4. **The Note** can be opened first but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray at the bottom of the screen. Back in The Note, they appear out of order and can be dragged into place.
+4. **The Note** can be opened at any time but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray at the bottom of the screen. Back in The Note, they appear out of order and can be dragged into place.
 5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
 6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
 
@@ -69,7 +69,7 @@ Most things worth changing live in the `CONFIG` block near the top of the script
 | `timeLimitMinutes` | The clock limit (default 10) |
 | `beatClock` | Message for finishing under the limit |
 | `tollDue` | Message for going over |
-| `inOrder` | `true` makes codes 1–8 work only in order; `false` allows any order |
+| `inOrder` | `false` (default) lets codes be scanned in any order; `true` requires them in number order |
 
 The lock list (`LOCKS`) sets each lock's number, code, art and position on the chest. The puzzle data is in the `P` object and the `W_*` constants for Wend. Each was generated and checked by a solver to have exactly one solution, so hand edits can break that.
 
@@ -77,7 +77,7 @@ The lock list (`LOCKS`) sets each lock's number, code, art and position on the c
 
 At the bottom of the box screen:
 
-- **test mode:** every lock can be tapped to play it, codes can be scanned in any order, and each puzzle gets a **Skip** button.
+- **test mode:** every lock can be tapped to play it, and each puzzle gets a **Skip** button.
 - **start over:** after a confirmation, puts every lock back on, resets the clock and scraps, and closes the box.
 
 Progress is saved in the browser's local storage. Before handing the phone over: turn test mode off, tap **start over**, and check the phone isn't on silent. iPhones mute web audio when the silent switch is on.
@@ -85,9 +85,9 @@ Progress is saved in the browser's local storage. Before handing the phone over:
 ## QR codes
 
 - **Code 0** contains the page URL.
-- **Codes 1–8** contain plain text tokens (`LOCKBOX-XXXX`) that only mean something inside the game. Scanning one with the normal camera does nothing useful, so the game can't be started early.
+- **Codes 2–8** contain plain text tokens (`LOCKBOX-XXXX`) that only mean something inside the game. Scanning one with the normal camera does nothing useful, so the game can't be started early.
 
-Each code has its number printed in the middle. If a scan fails, the code can be typed in by hand; the link for that is under the scan buttons.
+Each code has its number printed in the middle. Code 1 belongs to The Note, which no longer needs one, so it can be left out of the hunt. If a scan fails, the code can be typed in by hand with **Type it** in the scanner.
 
 ## Hosting
 

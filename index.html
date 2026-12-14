@@ -39,6 +39,14 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 <button id="bMute" aria-label="Music on or off">♪</button>
 <button id="bin" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/><path d="M15 12 h9 M15 16 h7" stroke="#8a6a1a" stroke-width="1.5"/></svg><b id="binN">0/5</b></button>
 <div id="toast"></div>
+<div id="scanModal" role="dialog" aria-label="Scan a code">
+  <div class="smTop"><h2>Scan a code</h2><button id="smClose" aria-label="Close the scanner">✕</button></div>
+  <div id="cam"><video id="vid" playsinline muted></video><div class="vf"><i></i></div><p class="camNote" id="camNote"></p></div>
+  <p class="msg" id="msg"></p>
+  <div class="smBtns"><button class="btn alt" id="bPhoto">Use a photo</button><button class="btn alt" id="bShowType">Type it</button></div>
+  <div class="type" id="typeRow"><input id="tCode" placeholder="Type the code" autocomplete="off" maxlength="16"><button class="btn" id="bType">Go</button></div>
+  <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
+</div>
 <main>
 <header>
   <h1>The lockbox</h1>
@@ -203,18 +211,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .msg{min-height:1.5em;margin:10px 0 0;font-weight:800;text-align:center}
 .msg.good{color:var(--gold)}.msg.bad{color:#ff8a80}
 </style>
-<section class="scan" id="scan">
-  <h2>Found a code?</h2>
-  <p>Scan it to reveal the puzzle for one of the locks.</p>
-  <div class="row">
-    <button class="btn" id="bScan">Scan code</button>
-    <button class="btn alt" id="bPhoto">Use a photo</button>
-  </div>
-  <input type="file" id="fPhoto" accept="image/*" capture="environment" hidden>
-  <div id="cam"><video id="vid" playsinline muted></video><button id="bStop">Close</button></div>
-  <div class="type" id="typeRow"><input id="tCode" placeholder="Type the code" autocomplete="off" maxlength="16"><button class="btn" id="bType">Go</button></div>
-  <p class="msg" id="msg"></p>
-  <p style="text-align:center;margin:4px 0 0"><button id="bShowType" style="background:none;color:var(--mute);text-decoration:underline;font-size:14px;padding:8px">Camera not cooperating? Type the code</button></p>
+<section class="scanbar" id="scan">
+  <button class="btn" id="bScanOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/><rect x="13" y="13" width="4" height="4" fill="currentColor"/><rect x="13" y="7" width="4" height="4" fill="currentColor" opacity=".5"/></svg>Scan a code</button>
 </section>
 
 <style>
@@ -413,7 +411,25 @@ body.insheet #bMute{display:none}
 body.insheet #bin{bottom:calc(84px + env(safe-area-inset-bottom))}
 .flynote{position:fixed;z-index:95;width:54px;height:44px;margin:-22px 0 0 -27px;background:#fff3a8;border-radius:2px;box-shadow:0 4px 12px #0007;pointer-events:none;
   background-image:repeating-linear-gradient(#0000 0 9px,#c9a22755 9px 10px);transition:transform .95s cubic-bezier(.45,-.25,.3,1),opacity .3s .8s}
-#toast{position:fixed;left:50%;bottom:150px;z-index:96;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:12px;background:#fff3a8;color:#2a2416;font:700 21px Caveat,cursive;box-shadow:0 6px 18px #0007;transition:all .35s;white-space:nowrap}
+.scanbar{margin:22px 0 0}
+#bScanOpen{width:100%;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:21px}
+#bScanOpen svg{width:28px;height:28px}
+#scanModal{position:fixed;inset:0;z-index:85;display:none;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:#06122af7;animation:up .3s ease-out}
+#scanModal.on{display:flex}
+.smTop{display:flex;align-items:center;justify-content:space-between}
+.smTop h2{font-size:26px;color:var(--ink)}
+#smClose{width:44px;height:44px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:20px}
+#scanModal #cam{display:block!important;position:relative;flex:1;min-height:0;margin:0;aspect-ratio:auto;border-radius:18px;overflow:hidden;background:#000}
+#scanModal #cam::after{display:none}
+#scanModal #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf{position:absolute;left:50%;top:50%;width:min(72%,52vh);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--gold);border-radius:22px;box-shadow:0 0 0 999px #0009;overflow:hidden}
+.vf i{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:sweep 2s ease-in-out infinite}
+@keyframes sweep{0%,100%{top:8%}50%{top:90%}}
+.camNote{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;margin:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 3px #000}
+#scanModal .msg{margin:0;min-height:1.4em}
+.smBtns{display:flex;gap:10px}.smBtns .btn{flex:1}
+#scanModal .type{margin:0}
+#toast{position:fixed;left:50%;bottom:150px;z-index:96;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:12px;background:#fff3a8;color:#2a2416;font:700 21px Caveat,cursive;box-shadow:0 6px 18px #0007;transition:all .35s;width:max-content;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet .word.ok input,.sheet .word.ok input:disabled{background:var(--ok);border-color:var(--ok);color:#fff}
 .sheet .word input{width:38px;height:44px;font-size:22px}
@@ -459,17 +475,17 @@ const CONFIG = {
   revealSteps: ["Head to a window that looks out on the car.", "Open the MySubaru app and press start.", "Enjoy a toasty car coming to life."],
   revealFoot: "Handy for those early morning visits when (if) the snow and ice show up. It does cooling too, come summer. This year it's MySubaru; next year, maybe something more custom and less app-dependent… we'll see.",
   timeLimitMinutes: 10,
-  inOrder: true,          // codes 1-8 must be scanned in order (code 0 just opens the page)
+  inOrder: false,          // codes 1-8 must be scanned in order (code 0 just opens the page)
   beatClock: "Bonus prize unlocked: breakfast in bed, made by me.",
   tollDue: "A toll is due. Payment accepted in kisses only. Pay the driver."
 };
 // QR codes contain "LOCKBOX-" + code. Typing just the code also works.
 const LOCKS = [
-  {id:"escape",   name:"The Note",    code:"E2X7", art:"combo",   x:34, y:83, r:4},
+  {id:"escape",   name:"The Note",    code:"E2X7", art:"combo",   x:50, y:45, r:-4, open:true},
   {id:"queens",   name:"Queens",      code:"Q7K4", art:"heart",   x:17, y:20, r:-14},
   {id:"tango",    name:"Tango",       code:"T3M9", art:"round",   x:50, y:13, r:5},
   {id:"zip",      name:"Zip",         code:"Z5P2", art:"tall",    x:83, y:21, r:12},
-  {id:"climb",    name:"Crossclimb",  code:"C4L6", art:"antique", x:50, y:45, r:-4},
+  {id:"climb",    name:"Crossclimb",  code:"C4L6", art:"antique", x:34, y:83, r:4},
   {id:"sudoku",   name:"Mini Sudoku", code:"S8D1", art:"classic", x:16, y:62, r:9},
   {id:"pinpoint", name:"Pinpoint",    code:"P9N3", art:"shield",  x:84, y:63, r:-11},
   {id:"wend",     name:"Wend",        code:"W6N8", art:"pill",    x:66, y:83, r:-6}
@@ -500,7 +516,7 @@ const lockSvg = art => `<svg viewBox="0 0 64 84">${ART[art]()}</svg>`;
 
 function drawLocks(keep) {
   $("#locks").innerHTML = LOCKS.map(l => {
-    const s = st.solved.includes(l.id) && l.id !== keep, f = st.found.includes(l.id) || st.test;
+    const s = st.solved.includes(l.id) && l.id !== keep, f = st.found.includes(l.id) || st.test || l.open;
     const cls = s ? "gone" : f ? "found" : "hidden";
     return `<button class="lk ${cls}" data-id="${l.id}" style="left:${l.x}%;top:${l.y}%;--r:${l.r}deg" aria-label="${f ? l.name : 'Locked'}">${lockSvg(l.art)}<span class="tag">${f ? l.name : LOCKS.indexOf(l) + 1}</span></button>`;
   }).join("");
@@ -519,7 +535,7 @@ $("#locks").addEventListener("click", e => {
   const b = e.target.closest(".lk"); if (!b) return;
   const id = b.dataset.id;
   if (st.solved.includes(id)) return;
-  if (!st.found.includes(id) && !st.test) { say("This lock's code is still hidden somewhere…", "bad"); shake(b.querySelector("svg")); return; }
+  if (!st.found.includes(id) && !st.test && !LOCKS.find(l => l.id === id).open) { say("This lock's code is still hidden somewhere…", "bad"); shake(b.querySelector("svg")); return; }
   openPuzzle(id);
 });
 
@@ -542,7 +558,7 @@ function dropLock(id) {
   setTimeout(() => drawLocks(), 1900);
 }
 
-function say(t, c) { const m = $("#msg"); m.textContent = t; m.className = "msg " + (c || ""); }
+function say(t, c) { const m = $("#msg"); m.textContent = t; m.className = "msg " + (c || ""); if (t && !scanOpen()) toast(t); }
 
 function tryCode(raw) {
   const t = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -575,31 +591,40 @@ function decodeFrom(src, w, h) {
   return r ? r.data : null;
 }
 function stopCam() {
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); clearTimeout(scanPause);
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; $("#cam").classList.remove("on");
+  stream = null;
 }
-$("#bStop").onclick = stopCam;
-$("#bScan").onclick = async () => {
-  say("");
+let scanPause = 0;
+const scanOpen = () => $("#scanModal").classList.contains("on");
+function closeScan() { stopCam(); $("#scanModal").classList.remove("on"); $("#typeRow").classList.remove("on"); }
+async function startCam() {
+  const note = $("#camNote"); note.textContent = "Starting the camera…";
   try {
-    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}});
   } catch (e) {
-    say("Camera's blocked here, so take a photo of the code instead.", "");
-    $("#fPhoto").click(); return;
+    note.textContent = "The camera isn't available here. Use a photo or type the code instead."; return;
   }
-  const v = $("#vid"); v.srcObject = stream; $("#cam").classList.add("on");
+  if (!scanOpen()) { stopCam(); return; }
+  note.textContent = "Point the camera at a code";
+  const v = $("#vid"); v.srcObject = stream;
   await v.play().catch(() => {});
-  const tick = () => {
+  const look = () => {
     if (!stream) return;
     if (v.readyState >= 2) {
       const r = decodeFrom(v, v.videoWidth, v.videoHeight);
-      if (r) { stopCam(); tryCode(r); return; }
+      if (r) {
+        if (tryCode(r)) { closeScan(); return; }
+        scanPause = setTimeout(() => { raf = requestAnimationFrame(look); }, 1600);   // wrong code: wait a moment, then keep looking
+        return;
+      }
     }
-    raf = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(look);
   };
-  tick();
-};
+  look();
+}
+$("#bScanOpen").onclick = () => { $("#toast").classList.remove("on"); say(""); $("#scanModal").classList.add("on"); startCam(); };
+$("#smClose").onclick = closeScan;
 $("#bPhoto").onclick = () => $("#fPhoto").click();
 $("#fPhoto").onchange = e => {
   const f = e.target.files[0]; if (!f) return;
@@ -607,12 +632,13 @@ $("#fPhoto").onchange = e => {
   img.onload = () => {
     const r = decodeFrom(img, img.naturalWidth, img.naturalHeight);
     URL.revokeObjectURL(img.src);
-    if (r) tryCode(r); else say("Couldn't read that one. Get a little closer and try again.", "bad");
+    if (!r) { say("Couldn't read that one. Get a little closer and try again.", "bad"); return; }
+    if (tryCode(r)) closeScan();
   };
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
 $("#bShowType").onclick = () => { $("#typeRow").classList.add("on"); $("#tCode").focus(); };
-$("#bType").onclick = () => { if (tryCode($("#tCode").value)) $("#tCode").value = ""; };
+$("#bType").onclick = () => { if (tryCode($("#tCode").value)) { $("#tCode").value = ""; closeScan(); } };
 $("#tCode").addEventListener("keydown", e => { if (e.key === "Enter") $("#bType").click(); });
 
 /* --- little sounds: a padlock click on solve, a clunk when the lock drops --- */
@@ -832,7 +858,7 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 function drawBin() {
   const n = (st.scraps || []).length;
   $("#binN").textContent = `${n}/${SCRAPS.length}`;
-  $("#bin").classList.toggle("on", !st.solved.includes("escape") && !st.started && (n > 0 || st.found.includes("escape") || !!st.test));
+  $("#bin").classList.toggle("on", !st.solved.includes("escape") && !st.started);
 }
 function earnScrap(k, from) {
   st.scraps = st.scraps || [];
@@ -851,8 +877,7 @@ function earnScrap(k, from) {
 }
 $("#bin").onclick = () => {
   if (cur) return;
-  if (st.found.includes("escape") || st.test) openPuzzle("escape");
-  else toast("Find the note's code first.");
+  openPuzzle("escape");
 };
 
 function solved(id) {
