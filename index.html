@@ -312,7 +312,9 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .w svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .wstack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:4px}
 .wrow{display:flex;gap:4px}
-.wrow b{width:30px;height:34px;border-radius:7px;background:#e8e3d9;color:var(--cardink);display:flex;align-items:center;justify-content:center;font:700 18px Fredoka,sans-serif}
+.wstack{flex-direction:row!important;flex-wrap:wrap;gap:8px 14px!important}
+.wrow{gap:3px!important}
+.wrow b{width:24px;height:28px;border-radius:6px;font-size:15px!important;background:#e8e3d9;color:var(--cardink);display:flex;align-items:center;justify-content:center;font:700 18px Fredoka,sans-serif}
 .w .cell.blk{background:repeating-linear-gradient(45deg,#1b2333 0 6px,#2a3448 6px 12px)!important}
 .w .cell.hinted{box-shadow:inset 0 0 0 3px #f2b632}
 .w .cell.holding{animation:holdp .6s linear forwards}
@@ -344,6 +346,23 @@ button{touch-action:manipulation}
 .sh-top h2{color:var(--ink)}
 .sh-top>button,.sh-foot .tools button{background:#ffffff17!important;color:var(--ink)!important}
 .sheet{position:fixed}
+.sh-top{display:grid!important;grid-template-columns:44px 1fr 40px 40px;align-items:center;gap:8px;padding:8px 12px!important}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#shTime{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:auto!important;padding:0!important;line-height:1.05}
+#shTime b{font:700 28px Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#shTime small{font:600 13px Fredoka,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+#shTime small.over{color:#ff8a80}
+#shTime.hurry small{color:#ffb4a8;animation:hurry .9s ease-in-out infinite}
+#bMute2{width:40px!important;height:40px!important;border-radius:50%!important;font-size:17px!important}
+body.insheet #bMute{display:none}
+/* boards shrink to fit the screen so nothing important sits below the fold */
+.sheet .board{width:min(100%,calc(100dvh - var(--reserve,250px)));margin:0 auto}
+.sheet .s{--reserve:320px}.sheet .w{--reserve:390px}
+.endclue{display:none;margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#ffd76a;color:#1b2333;font:700 16px/1.35 Fredoka,sans-serif;animation:pop .4s}
+.endclue.on{display:block}
+.sheet .word.ok input,.sheet .word.ok input:disabled{background:var(--ok);border-color:var(--ok);color:#fff}
+.sheet .word input{width:38px;height:44px;font-size:22px}
+.sheet .rung{margin:3px 0}
 .sh-foot .tools #tbHint{background:var(--gold)!important;color:#2a1a00!important}
 #shTime{color:var(--mute)}#shTime b{color:var(--ink)}#shTime .over{color:#ff8a80}
 .sheet .rules{color:var(--mute)}
@@ -369,7 +388,7 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 .sheet .note .g{background:#0000001a}
 </style>
 <div class="sheet" id="sheet">
-  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle"></h2><button id="bInfo" aria-label="How to play">i</button><div id="shTime"></div></div>
+  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><div id="shTime"></div><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
   <div class="sh-body" id="shBody"></div>
   <div class="sh-foot"><div class="tools"><button id="tbUndo">Undo</button><button id="tbHint">Hint</button><button id="tbReset">Reset</button></div></div>
   <div id="rulesBox"><div><h3 id="rbTitle"></h3><p id="rbText"></p><button class="btn" id="rbOk">Got it</button></div></div>
@@ -662,7 +681,7 @@ function music(name) {
   setLevel(pz, lv.gain, lv.cutoff, name === "puzzles" ? .6 : 1.2);
 }
 function duck(v, ms) { const a = tracks[curTrack === "finale" ? "finale" : "puzzles"]; if (a && !a.paused) setLevel(a, v, null, ms / 1000); }
-function drawMute() { $("#bMute").textContent = muted ? "✕" : "♪"; $("#bMute").style.opacity = muted ? .55 : 1; }
+function drawMute() { ["#bMute", "#bMute2"].forEach(q => { $(q).textContent = muted ? "✕" : "♪"; $(q).style.opacity = muted ? .55 : 1; }); }
 $("#bMute").onclick = () => {
   muted = !muted; try { localStorage.setItem("lockbox-muted", muted ? "1" : "0"); } catch (e) {}
   if (muted) Object.values(tracks).forEach(a => { setLevel(a, 0, null, .3); setTimeout(() => a.pause(), 400); });
@@ -670,6 +689,7 @@ $("#bMute").onclick = () => {
   drawMute();
 };
 drawMute();
+$("#bMute2").onclick = () => $("#bMute").onclick();
 function prime() {
   // start-and-pause every track inside the first tap so later plays are allowed on phones
   Object.values(tracks).forEach(a => { if (a.dead || !a.paused) return; const p = a.play(); if (p && p.then) p.then(() => { if (a !== tracks.puzzles || curTrack === "finale") a.pause(); }).catch(() => {}); });
@@ -704,7 +724,7 @@ function drawClock() {
   c.innerHTML = left >= 0 ? `<b>${fmt(left)}</b>left on the clock · it only runs inside a puzzle` : `<b>+${fmt(-left)}</b>over the limit · a toll is building up…`;
   if (cur) {
     const mine = (st.times || {})[cur] || 0;
-    $("#shTime").innerHTML = `<span>This puzzle <b>${fmt(mine)}</b></span>` + (left >= 0 ? `<span>${fmt(left)} left</span>` : `<span class="over">+${fmt(-left)} over</span>`);
+    $("#shTime").innerHTML = `<b>${fmt(mine)}</b>` + (left >= 0 ? `<small>${fmt(left)}</small>` : `<small class="over">+${fmt(-left)}</small>`);
   }
 }
 setInterval(tick, 250);
@@ -1083,11 +1103,16 @@ function letterBoxes(len, locked) {
   const fire = () => wrap.dispatchEvent(new Event("wordinput"));
   for (let k = 0; k < len; k++) {
     const b = el("input"); b.maxLength = 2; b.autocapitalize = "characters"; b.autocomplete = "off"; b.spellcheck = false; b.placeholder = "_"; b.disabled = locked;
-    b.addEventListener("focus", () => setTimeout(() => { try { b.select(); } catch (e) {} }, 0));
+    b.addEventListener("focus", () => setTimeout(() => { if (document.activeElement === b) try { b.select(); } catch (e) {} }, 0));
     b.addEventListener("input", () => {
       const ch = (b.value.toUpperCase().match(/[A-Z]/g) || []).pop() || "";
       b.value = ch;
-      if (ch && k < len - 1) boxes[k + 1].focus();
+      if (ch) {
+        const nx = boxes.findIndex((b2, j) => j > k && !b2.value);
+        if (nx >= 0) boxes[nx].focus();
+        else if (boxes.some(b2 => !b2.value)) boxes[boxes.findIndex(b2 => !b2.value)].focus();
+        else wrap.dispatchEvent(new Event("wordfull"));      // word complete: the ladder moves on to the next empty slot
+      }
       fire();
     });
     b.addEventListener("keydown", e => {
@@ -1105,7 +1130,7 @@ function letterBoxes(len, locked) {
     get disabled() { return boxes[0].disabled; },
     set disabled(d) { boxes.forEach(b => b.disabled = d); },
     focus(k = 0) { boxes[Math.min(k, len - 1)].focus(); },
-    addEventListener(type, fn) { if (type === "input") wrap.addEventListener("wordinput", fn); }
+    addEventListener(type, fn) { if (type === "input") wrap.addEventListener("wordinput", fn); if (type === "full") wrap.addEventListener("wordfull", fn); }
   };
 }
 
@@ -1132,6 +1157,7 @@ BUILD.climb = (b, done) => {
   const top = mk("COLD", "🔒 Top rung", true), bot = mk("WARM", "🔒 Bottom rung", true);
   const rows = MID.map(m => mk(m.w, m.c, false));
   const lad = el("div", "ladder"), mid = el("div", "mid");
+  const endBanner = el("div", "endclue"); b.appendChild(endBanner);
   rows.forEach(x => mid.appendChild(x.r));
   lad.append(top.r, mid, bot.r); b.appendChild(lad);
   const info = el("p", "status", ""); b.appendChild(info);
@@ -1165,8 +1191,10 @@ BUILD.climb = (b, done) => {
         info.textContent = "The ladder holds!"; info.className = "status";
         setTimeout(() => {
           top.i.disabled = bot.i.disabled = false;
-          top.r.querySelector(".clue").innerHTML = "Give someone the ___ shoulder";
-          bot.r.querySelector(".clue").innerHTML = "A ___ welcome home";
+          top.r.querySelector(".clue").textContent = "Top rung";
+          bot.r.querySelector(".clue").textContent = "Bottom rung";
+          endBanner.textContent = "Top and bottom: two ways to describe a colour palette, or a weather front.";
+          endBanner.classList.add("on");
           top.r.classList.add("live"); bot.r.classList.add("live");
           info.textContent = "Now the top and bottom rungs."; info.className = "status";
           top.i.focus();
@@ -1189,6 +1217,12 @@ BUILD.climb = (b, done) => {
       }
     }
   }
+  [top, ...rows, bot].forEach(x => x.i.addEventListener("full", () => {
+    const order = phase === "mid" ? [...mid.children].map(r => rows.find(y => y.r === r)) : [top, bot];
+    const at = order.indexOf(x), seq = order.slice(at + 1).concat(order.slice(0, at));
+    const nx = seq.find(y => !y.i.disabled && y.i.boxes.some(b2 => !b2.value));
+    if (nx) nx.i.focus(nx.i.boxes.findIndex(b2 => !b2.value));
+  }));
   [top, ...rows, bot].forEach(x => x.i.addEventListener("input", () => {
     x.i.value = x.i.value.toUpperCase().replace(/[^A-Z]/g, "");
     clearDash(); H.save(); evaluate();
