@@ -58,7 +58,7 @@ Every move has its own little sound, and on Android a short vibration: ticks alo
 
 ```
 index.html          the whole game
-manifest.webmanifest  home-screen install settings (portrait, full screen)
+manifest.webmanifest  home-screen install settings (portrait, standalone app window)
 assets/icon-*.png   home-screen icons
 assets/car.jpg      the car on the reveal card
 music/puzzles.mp3   main loop: muffled on the title/box screens, full volume inside puzzles
@@ -104,7 +104,7 @@ Each code has its number printed in the middle. Code 1 belongs to The Note, whic
 
 GitHub Pages serves `index.html` from the root of `main`: **Settings → Pages → Deploy from a branch → `main` / root**. On a free GitHub plan the repo has to be public for Pages to work.
 
-The game is built for portrait. It asks the browser to lock to portrait (Android allows this in full screen, or when added to the home screen), and shows a "turn your phone upright" screen if it's held sideways anywhere else.
+The game is built for portrait. It asks the browser to lock to portrait (Android applies it when the page is installed to the home screen), and shows a "turn your phone upright" screen if it's held sideways anywhere else.
 
 Live camera scanning needs HTTPS, which Pages provides. Where the camera is blocked, the **Use a photo** button reads a code from a photo instead.
 

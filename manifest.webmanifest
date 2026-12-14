@@ -2,7 +2,7 @@
   "name": "The Lockbox",
   "short_name": "Lockbox",
   "start_url": ".",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0b1d3a",
   "theme_color": "#0b1d3a",

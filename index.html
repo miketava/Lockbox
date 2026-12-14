@@ -153,7 +153,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 @keyframes hintp{50%{opacity:.35;transform:translateY(-4px)}}
 #title:not(.revealed) #bBegin{opacity:0;transform:scale(.8);pointer-events:none}
 #title #bBegin{transition:opacity .6s .5s,transform .6s .5s cubic-bezier(.3,1.6,.5,1)}
-#bMute{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;font:700 18px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
+#bMute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;font:700 18px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
 .chest.opened .inside{opacity:1}
 #locks{position:absolute;inset:0;z-index:5;pointer-events:none}
 .chest:has(.lk.drop) #locks{z-index:60}
@@ -464,7 +464,7 @@ body.insheet #bMute{display:none}
 .openbtn{align-self:stretch;min-width:84px;border-radius:14px;background:var(--gold);color:#2a1a00;font:700 20px Fredoka,sans-serif;box-shadow:0 4px 0 var(--gold2)}
 .openbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold2)}
 /* the scrap tray, and the little note that flies into it */
-#bin{position:fixed;left:12px;bottom:12px;z-index:70;display:none;align-items:center;gap:4px;padding:4px 10px 4px 6px;height:46px;border-radius:23px;background:#ffffff1f;color:#fff;font:700 16px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
+#bin{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:none;align-items:center;gap:4px;padding:4px 10px 4px 6px;height:46px;border-radius:23px;background:#ffffff1f;color:#fff;font:700 16px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
 #bin.on{display:flex}
 #bin svg{width:34px;height:34px}
 #bin.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
