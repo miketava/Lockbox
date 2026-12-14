@@ -988,6 +988,8 @@ const SFX = {
   unit: () => { [659, 784, 988].forEach((f, k) => blip(f, .2, "sine", .07, k * .07)); buzz([10, 40, 10]); }, // sudoku: row/col/box done
   hint: () => { [1319, 1760, 2349, 2794].forEach((f, k) => blip(f, .18, "sine", .05, k * .05)); buzz(12); },
   undo: () => { hiss(.16, 2600, 700, .07); buzz(8); },                                            // eraser swipe
+  word: len => { [659, 831, 988, 1319].slice(0, Math.min(4, 1 + Math.floor(len / 2))).forEach((f, k) => blip(f, .2, "sine", .08, k * .06)); blip(1976, .35, "sine", .04, .22); buzz([14, 40, 22]); },
+  nope: () => { blip(220, .14, "triangle", .08, 0, 150); buzz(30); },
   wipe: k => { blip(700 - k * 12, .035, "triangle", .05); hiss(.04, 2400, 1400, .03); }
 };
 
@@ -1775,11 +1777,11 @@ BUILD.wend = (b, done) => {
     if (fin) return; e.preventDefault(); const i = cellAt(bd, n, e); if (i == null || L[i] === "#") return;
     if (owner[i] >= 0) {
       const k = owner[i]; cells[i].classList.add("holding");
-      hold = setTimeout(() => { hold = null; cells[i].classList.remove("holding"); release(k); draw(); H.save(); try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} }, 600);
+      hold = setTimeout(() => { hold = null; cells[i].classList.remove("holding"); release(k); SFX.clear(); draw(); H.save(); try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} }, 600);
       return;
     }
     try { bd.setPointerCapture(e.pointerId); } catch (x) {}
-    down = true;
+    down = true; SFX.tick(2);
     const k = path.indexOf(i), last = path[path.length - 1];
     if (k >= 0) path = path.slice(0, k + 1);                 // grab the line at the tip (or cut back to where you pressed)
     else if (path.length && adj(last, i)) path.push(i);       // carry on from the tip
@@ -1790,16 +1792,16 @@ BUILD.wend = (b, done) => {
     if (hold) { const i = cellAt(bd, n, e); if (i == null || owner[i] < 0) cancelHold(); return; }
     if (!down) return; const i = cellAt(bd, n, e); if (i == null || L[i] === "#") return;
     const last = path[path.length - 1]; if (i === last) return;
-    if (path.length > 1 && i === path[path.length - 2]) { path.pop(); draw(); return; }
+    if (path.length > 1 && i === path[path.length - 2]) { path.pop(); SFX.back(); draw(); return; }
     if (path.includes(i) || owner[i] >= 0 || !adj(last, i)) return;
-    path.push(i); draw();
+    path.push(i); SFX.tick(path.length * 2); draw();
   });
   const end = () => {
     if (hold) cancelHold();
     if (!down) return; down = false;
     const w = path.map(i => L[i]).join(""), k = words.indexOf(w);
-    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); if (w === P.wend.scrapWord) earnScrap("wend", cells[path[0]]); path = []; H.save(); }
-    else if (path.length >= Math.max(...words.map(w => w.length))) { shake(bd); path = []; }   // too long to be anything: clear it
+    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); SFX.word(path.length); if (w === P.wend.scrapWord) earnScrap("wend", cells[path[0]]); path = []; H.save(); }
+    else if (path.length >= Math.max(...words.map(w => w.length))) { shake(bd); SFX.nope(); path = []; }   // too long to be anything: clear it
     // otherwise keep the half-drawn word where it is, like Zip
     draw();
     if (found.length === words.length && !fin) { fin = true; cur.textContent = ""; done(); }
