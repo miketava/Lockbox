@@ -554,6 +554,21 @@ body.insheet main{visibility:hidden}
 body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;height:40px;font-size:16px}
 .sheet .note{color:#1b2333}
 .sheet .note .g{background:#0000001a}
+/* darker night-blue boards for Sudoku, Tango, Zip and Wend */
+.sheet .s,.sheet .t,.sheet .z,.sheet .w{background:#1a3564;border-color:#07142b}
+.sheet .s .cell,.sheet .t .cell,.sheet .z .cell,.sheet .w .cell{background:#1f3d70;color:#eef2f8;border-color:#ffffff1c}
+.sheet .z .cell,.sheet .w .cell{background:transparent}
+.sheet .s .cell{color:#9fd0ff}
+.sheet .s .cell.giv,.sheet .t .cell.giv,.sheet .t .giv{background:#142b52;color:#f4f1ea}
+.sheet .s .cell.hl{background:#284b84}
+.sheet .s .cell.same{background:#34619f}
+.sheet .s .cell.sel{background:#ffd76a;color:#1b2333}
+.sheet .s .cell.err{color:#ff8a80}
+.sheet .s .rb{border-right:3px solid #07142b}.sheet .s .bb{border-bottom:3px solid #07142b}
+.sheet .t .cell.bad{background:#7a2b36}
+.sheet .badge{background:#0f2447;border-color:#8fb0e0;color:#e6eefb}
+.sheet .z .num{background:#f4f1ea;color:#1b2333}
+
 </style>
 <div class="sheet" id="sheet">
   <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
@@ -1200,7 +1215,7 @@ BUILD.queens = (b, done) => {
 
 /* TANGO */
 const HAT = '<svg class="hat" viewBox="0 0 32 32" aria-label="Santa hat"><path d="M5 23 C7 13 13 6 21 5 C25 5 27 8 26 12 C24 10 22 10 20 12 C19 16 21 20 22 23 Z" fill="#d6342c" stroke="#8e1b16" stroke-width="1.2"/><rect x="3" y="21.5" width="21" height="6" rx="3" fill="#fff" stroke="#c9d6e2"/><circle cx="26.5" cy="12.5" r="3.4" fill="#fff" stroke="#c9d6e2"/></svg>';
-const SUN = '<svg viewBox="0 0 24 24" aria-label="Snowflake"><g stroke="#3a8fd8" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4 10.6l3.2-.6-1-3.1M20 13.4l-3.2.6 1 3.1M4 13.4l3.2.6-1 3.1M20 10.6l-3.2-.6 1-3.1"/></g></svg>';
+const SUN = '<svg viewBox="0 0 24 24" aria-label="Snowflake"><g stroke="#8fd0ff" stroke-width="2.1" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M4 10.6l3.2-.6-1-3.1M20 13.4l-3.2.6 1 3.1M4 13.4l3.2.6-1 3.1M20 10.6l-3.2-.6 1-3.1"/></g></svg>';
 const MOON = '<svg viewBox="0 0 24 24" aria-label="Christmas tree"><path d="M12 1.5 4.5 10h3L4 15h4.2L4.5 20h15L15.8 15H20l-3.5-5h3z" fill="#2f8a4e" stroke="#1d5c33" stroke-width="1"/><rect x="10.4" y="20" width="3.2" height="3" fill="#7a3f1c"/><circle cx="9.5" cy="12" r="1.1" fill="#f2b632"/><circle cx="14.6" cy="16.5" r="1.1" fill="#d6342c"/><circle cx="12.6" cy="8.5" r="1" fill="#d6342c"/><path d="m12 .3.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="#f2b632"/></svg>';
 BUILD.tango = (b, done) => {
   rules(b, "Fill the grid with snowflakes and Christmas trees. Each row and column gets 3 of each, with no more than 2 of the same side by side. = means the two cells match, × means they're opposite. Tap to cycle.");
@@ -1316,7 +1331,7 @@ BUILD.zip = (b, done) => {
       g.setAttribute("stroke-linecap", "round"); g.setAttribute("stroke-linejoin", "round"); g.setAttribute("opacity", tip ? ".85" : ".45");
       arrows.appendChild(g);
     });
-    cells.forEach((ce, i) => ce.style.background = path.includes(i) ? "#fff3cf" : "");
+    cells.forEach((ce, i) => ce.style.background = path.includes(i) ? "#ffffff2e" : "");
     stt.textContent = path.length ? `${path.length} / ${NN} squares` : ""; stt.className = "status";
     const c7 = +Object.keys(nums).find(k => nums[k] === P.zip.scrapNum), i7 = sol.indexOf(c7);
     if (path.length > i7 && path.slice(0, i7 + 1).every((p, k) => p === sol[k])) earnScrap("zip", cells[c7]);
@@ -1765,10 +1780,10 @@ BUILD.wend = (b, done) => {
   function line(p, col, w) { const pl = document.createElementNS(svgNS, "polyline"); pl.setAttribute("points", p.map(i => `${i % n + .5},${Math.floor(i / n) + .5}`).join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", col); pl.setAttribute("stroke-width", w); pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("stroke-linejoin", "round"); sv.appendChild(pl); }
   function draw() {
     sv.innerHTML = "";
-    found.forEach(f => line(f.p, hues[f.k] + "88", ".62"));
-    if (path.length) line(path, "#1b233355", ".5");
+    found.forEach(f => line(f.p, hues[f.k] + "aa", ".62"));
+    if (path.length) line(path, "#ffffff55", ".5");
     const hinted = new Set(); words.forEach((w, k) => { if (!isFound(k)) W_PATHS[k].slice(0, shown[k]).forEach(i => hinted.add(i)); });
-    cells.forEach((c, i) => { c.style.background = owner[i] >= 0 ? hues[owner[i]] + "33" : path.includes(i) ? "#fff3cf" : ""; c.classList.toggle("hinted", hinted.has(i) && owner[i] < 0); });
+    cells.forEach((c, i) => { c.style.background = owner[i] >= 0 ? hues[owner[i]] + "40" : path.includes(i) ? "#ffffff2e" : ""; c.classList.toggle("hinted", hinted.has(i) && owner[i] < 0); });
     cur.textContent = path.map(i => L[i]).join("");
     stack.innerHTML = order.map(k => {
       const f = isFound(k), w = words[k];
