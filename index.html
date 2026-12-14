@@ -78,14 +78,14 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
    continuously up and over the rim until it's looking straight down into the velvet. */
 .stage{perspective:1100px;perspective-origin:50% 35%}
 .chest{transform-style:preserve-3d;transform-origin:50% 34% calc(var(--D,320px) * -.5);transition:transform 2s .75s cubic-bezier(.5,0,.2,1)}
-.chest.opened{transform:translateY(24%) rotateX(-84deg) scale(.9)}
+.chest.opened{transform:translateY(24%) rotateX(-90deg) scale3d(.9,.9,.9)}
 .front{position:absolute;inset:0;transform-style:preserve-3d}
-.chest .lid{transform-origin:50% 100% calc(var(--D,320px) * -1)!important;transition:transform 1.1s cubic-bezier(.4,.1,.3,1),opacity .5s 1.2s!important}
+.chest .lid{transform-origin:50% 100% calc(var(--D,320px) * -1)!important;transition:transform 1.1s cubic-bezier(.4,.1,.3,1),opacity .5s 1.2s,visibility 0s 1.7s!important}
 .chest .lid{transform:translateZ(1px)}
 .front .icebot{transform:translateZ(1.5px)}
 .front #ice{transform:translateZ(2px)}
 .front #locks{transform:translateZ(3px)}
-.chest.opened .lid{transform:rotateX(118deg) translateZ(1px);opacity:0}
+.chest.opened .lid{transform:rotateX(118deg) translateZ(1px);opacity:0;visibility:hidden;pointer-events:none}
 .interior{position:absolute;left:0;right:0;top:calc(34% - var(--D,320px));height:var(--D,320px);transform-origin:50% 100%;transform:rotateX(90deg);backface-visibility:hidden;pointer-events:none}
 .chest.opened .interior{pointer-events:auto}
 .chest.instant,.chest.instant .front,.chest.instant .interior,.chest.instant .lid,.chest.instant #bStart{transition:none!important}
@@ -166,6 +166,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .chest.opened #bStart{transform:translate(-50%,-50%) scale(1)}
 .chest.opened #bStart.ready{animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 4px #111,0 0 50px #f2b632}}
+#bStart{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;overflow:hidden;line-height:1.05;font-size:clamp(9px,2.7vw,13px)!important;min-height:0}
+#bStart i{width:26%!important;margin-bottom:5%!important}
 #bStart.pressed{transform:translate(-50%,-50%) scale(.92)}
 .rumble{animation:rum .09s linear infinite}
 @keyframes rum{25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
@@ -529,8 +531,8 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 const CONFIG = {
   revealTitle: "Merry Christmas!",
   revealLine: "A whole year of remote start for the Subaru.",
-  revealSteps: ["Head to a window that looks out on the car.", "Open the MySubaru app and press start.", "Enjoy a toasty car coming to life."],
-  revealFoot: "Handy for those early morning visits when (if) the snow and ice show up.\nThis year it's MySubaru. Next year, maybe something more custom and less app-dependent… we'll see.",
+  revealSteps: ["Enjoy a toasty car coming to life."],
+  revealFoot: "Handy for those early morning visits when (if) the snow and ice show up.\nThis year it's MySubaru. Next year, maybe something more custom and less app-dependent…",
   timeLimitMinutes: 10,
   inOrder: false,          // codes 1-8 must be scanned in order (code 0 just opens the page)
   beatClock: "Bonus prize unlocked: breakfast in bed, made by me.",
