@@ -29,6 +29,13 @@ header h1{font-size:clamp(34px,9vw,48px);color:var(--gold);letter-spacing:.5px}
 header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </style>
 <div id="snow"></div>
+<div id="title">
+  <svg class="frosty" viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="30" width="96" height="44" rx="6" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="3"/><path d="M10 32 Q60 2 110 32Z" fill="#8f4c24" stroke="#3a1c0a" stroke-width="3"/><rect x="54" y="8" width="12" height="66" fill="#d6342c"/><path d="M8 30 Q60 0 112 30 L112 40 Q60 22 8 40Z" fill="#dff2ff" opacity=".85"/><path d="M16 74 l3 8 l3-8 M34 74 l2 6 l2-6 M70 74 l3 9 l3-9 M94 74 l2 6 l2-6" fill="#e6f5ff"/><rect x="47" y="40" width="26" height="22" rx="5" fill="#f2b632"/><path d="M52 40 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#c3c7ce" stroke-width="4"/></svg>
+  <h1>The lockbox</h1>
+  <p>Eight frozen locks. Eight puzzles. Ten minutes on the clock.</p>
+  <button class="btn" id="bBegin">Tap to start</button>
+</div>
+<button id="bMute" aria-label="Music on or off">♪</button>
 <main>
 <header>
   <h1>The lockbox</h1>
@@ -36,7 +43,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </header>
 
 <style>
-.chest{position:relative;margin:30px auto 10px;max-width:460px;aspect-ratio:1/.92}
+.chest{position:relative;margin:30px auto 44px;max-width:460px;aspect-ratio:1/.92}
 .lid,.box{position:absolute;left:0;right:0;border:5px solid #3a1c0a;background:repeating-linear-gradient(90deg,#00000000 0 23%,#0000002a 23% 24%),linear-gradient(#8f4c24,#6a3617)}
 .lid{top:0;height:38%;border-radius:48% 48% 8px 8px/60% 60% 8px 8px;transform-origin:0 100%;transition:transform 1.3s cubic-bezier(.3,1.3,.5,1);z-index:3}
 .box{top:34%;height:66%;border-radius:8px 8px 18px 18px;z-index:2;overflow:hidden}
@@ -44,7 +51,39 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .band::after{content:"";position:absolute;left:50%;top:10%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#555;box-shadow:0 30px #555,0 60px #555,0 90px #555,0 120px #555}
 .rib{position:absolute;top:0;bottom:0;left:50%;width:12%;margin-left:-6%;background:var(--red);box-shadow:inset -8px 0 #0003}
 .inside{position:absolute;left:4%;right:4%;top:28%;height:30%;border-radius:10px;background:radial-gradient(#ffd76a55,#0000);opacity:0;transition:opacity 1s .4s;z-index:1}
-.chest.opened .lid{transform:translate(-4%,-48%) rotate(-12deg)}
+.chest.opened .lid{transform:perspective(520px) rotateX(58deg)}
+/* ice */
+.lid,.box{overflow:visible}
+.box{overflow:hidden}
+.frost{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--frost,.8);transition:opacity 1.6s;
+  background:radial-gradient(120% 80% at 50% 0%,#ffffff55,transparent 60%),repeating-linear-gradient(115deg,#e8f6ff22 0 3px,transparent 3px 11px),linear-gradient(#d9f0ffaa,#a9d6f5aa);mix-blend-mode:screen}
+.icicles{position:absolute;left:3%;right:3%;height:16%;top:100%;width:94%;overflow:visible;pointer-events:none}
+.icicle{fill:#e6f5ff;stroke:#b6dcf5;stroke-width:.3;opacity:.95;transition:transform 1.1s cubic-bezier(.5,0,.9,.6) var(--d),opacity 1.1s var(--d)}
+.lid .icicles{height:22%}
+.icebot{position:absolute;left:0;right:0;bottom:0;height:0;z-index:4}
+.icebot .icicles{height:46px}
+#ice{position:absolute;inset:0;z-index:4;pointer-events:none}
+.patch{position:absolute;width:31%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(var(--r));border-radius:44% 56% 52% 48%/55% 45% 55% 45%;
+  background:radial-gradient(circle at 40% 35%,#ffffffdd 0 12%,#e3f4ffcc 30%,#b8defacc 55%,#9fd0f388 68%,transparent 72%);
+  box-shadow:inset 0 0 18px #ffffff88;transition:opacity 1.6s ease,transform 1.6s ease,filter 1.6s ease}
+.patch svg{position:absolute;inset:18%;width:64%;height:64%;opacity:.6}
+.patch.melted{opacity:0;transform:translate(-50%,-30%) rotate(var(--r)) scale(.75);filter:blur(6px)}
+.chest.thaw .icicle{transform:translateY(420%);opacity:0}
+.chest.thaw .frost{opacity:0!important;transition:opacity 3.2s ease .6s}
+.chest.hazing{filter:url(#haze)}
+#heat{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(90% 60% at 50% 100%,#ff9a3c 0%,#ff6a1f55 40%,transparent 75%),radial-gradient(60% 40% at 50% 45%,#ffd27a66,transparent 70%)}
+#heat.on{animation:heat 5.2s ease-in-out forwards}
+@keyframes heat{0%{opacity:0}30%{opacity:.75}65%{opacity:.6}100%{opacity:0}}
+/* title + music */
+#title{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;
+  background:radial-gradient(80% 60% at 50% 40%,#1d3d6e,#0b1d3a 70%);color:var(--ink);transition:opacity .8s}
+#title.gone{opacity:0;pointer-events:none}
+#title h1{font-size:clamp(46px,13vw,72px);color:#e6f5ff;text-shadow:0 0 18px #9fd0f3,0 3px 0 #0b1d3a}
+#title p{margin:0;color:var(--mute);max-width:30ch}
+#title .btn{flex:none;min-width:220px;font-size:20px;margin-top:10px}
+#title .frosty{width:min(260px,60vw);opacity:.9}
+#bMute{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;font:700 18px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
 .chest.opened .inside{opacity:1}
 #locks{position:absolute;inset:0;z-index:5;pointer-events:none}
 .chest:has(.lk.drop) #locks{z-index:60}
@@ -88,13 +127,17 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </style>
 <div id="testBar">TEST MODE · tap any lock to play it</div>
 <div class="chest" id="chest">
-  <div class="lid"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div></div>
-  <div class="box"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div></div>
+  <div class="lid"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
+  <div class="box"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div></div>
+  <div class="icebot"><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
+  <div id="ice"></div>
   <div class="inside"></div>
   <div id="locks"></div>
   <button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button>
 </div>
 <p class="count" id="count"></p>
+<div id="heat"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="haze" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="hzT" type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="4"/><feDisplacementMap id="hzD" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <p class="clock" id="clock"></p>
 
 <style>
@@ -334,7 +377,7 @@ function drawLocks(keep) {
   $("#count").innerHTML = n === T ? "<b>Every lock is off!</b>" : `<b>${n}</b> of ${T} locks off` + (st.found.length - n > 0 && !st.test ? ` · ${st.found.length - n} puzzle${st.found.length - n === 1 ? "" : "s"} waiting` : "");
   $("#bOpen").classList.toggle("on", n === T && !st.opened);
   $("#testBar").classList.toggle("on", !!st.test);
-  drawClock();
+  drawClock(); drawIce(keep);
   $("#scan").style.display = n === T ? "none" : "";
   $("#bTest").textContent = st.test ? "turn off test mode" : "test mode";
   if (st.opened) openLid(false);
@@ -348,9 +391,21 @@ $("#locks").addEventListener("click", e => {
   openPuzzle(id);
 });
 
+function drawIce(keep) {
+  const ice = $("#ice");
+  if (!ice.children.length) {
+    const crack = '<svg viewBox="0 0 40 40"><path d="M20 20 L6 9 M20 20 L33 7 M20 20 L36 24 M20 20 L12 35 M20 20 L27 37 M11 14 L6 18 M29 12 L34 15" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
+    ice.innerHTML = LOCKS.map(l => `<div class="patch" data-id="${l.id}" style="left:${l.x}%;top:${l.y + 2}%;--r:${l.r * 2}deg">${crack}</div>`).join("");
+  }
+  LOCKS.forEach(l => ice.querySelector(`[data-id="${l.id}"]`).classList.toggle("melted", st.solved.includes(l.id) && l.id !== keep));
+  const left = LOCKS.length - st.solved.filter(id => id !== keep).length;
+  $("#chest").style.setProperty("--frost", (st.started ? 0 : .3 + .5 * left / LOCKS.length).toFixed(2));
+  if (st.started) $("#chest").classList.add("thaw");
+}
 function dropLock(id) {
   const b = document.querySelector(`.lk[data-id="${id}"]`); if (!b) return;
   b.className = "lk drop";
+  setTimeout(() => { const p = document.querySelector(`.patch[data-id="${id}"]`); if (p) p.classList.add("melted"); drawIce(); dripSound(); }, 700);
   setTimeout(clunkSound, 1100);
   setTimeout(() => drawLocks(), 1900);
 }
@@ -444,6 +499,15 @@ function unlockSound() {
   o.connect(g); g.connect(ac.destination); o.start(t + .09); o.stop(t + .32);
   [3400, 4200].forEach((f, k) => { const r = ac.createOscillator(); r.frequency.value = f; const rg = ac.createGain(); rg.gain.setValueAtTime(.05, t + .1); rg.gain.exponentialRampToValueAtTime(.0005, t + .6 + k * .1); r.connect(rg); rg.connect(ac.destination); r.start(t + .1); r.stop(t + .8); });
 }
+function dripSound() {
+  const ac = actx(); if (!ac) return; const t = ac.currentTime + .02;
+  [0, .18, .41].forEach((d, k) => {
+    const o = ac.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(900 + k * 260, t + d); o.frequency.exponentialRampToValueAtTime(1900 + k * 300, t + d + .07);
+    const g = ac.createGain(); g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.12, t + d + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .12);
+    o.connect(g); g.connect(ac.destination); o.start(t + d); o.stop(t + d + .14);
+  });
+}
 function clunkSound() {
   const ac = actx(); if (!ac) return; const t = ac.currentTime + .02;
   const o = ac.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + .18);
@@ -451,6 +515,34 @@ function clunkSound() {
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .26);
   tick1(ac, t, 900, .35, .07); tick1(ac, t + .11, 1300, .18, .05); tick1(ac, t + .19, 1100, .08, .04);
 }
+
+/* --- music: drop your songs into the repo as music/title.mp3, music/puzzles.mp3, music/finale.mp3 --- */
+const MUSIC = {title: "music/title.mp3", puzzles: "music/puzzles.mp3", finale: "music/finale.mp3"};
+const tracks = {}; let curTrack = null, muted = false, musicOn = false;
+try { muted = localStorage.getItem("lockbox-muted") === "1"; } catch (e) {}
+Object.entries(MUSIC).forEach(([k, src]) => { const a = new Audio(); a.src = src; a.preload = "auto"; a.loop = k !== "finale"; a.volume = 0; a.onerror = () => { a.dead = true; }; tracks[k] = a; });
+function fadeTo(a, v, ms, done) {
+  clearInterval(a.fadeT); const from = a.volume, t0 = Date.now();
+  a.fadeT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); try { a.volume = Math.max(0, Math.min(1, from + (v - from) * k)); } catch (e) {} if (k >= 1) { clearInterval(a.fadeT); done && done(); } }, 40);
+}
+function music(name, vol = .55) {
+  curTrack = name;
+  if (!musicOn || muted) return;
+  Object.entries(tracks).forEach(([k, a]) => { if (k !== name && !a.paused) fadeTo(a, 0, 700, () => a.pause()); });
+  const a = tracks[name]; if (!a || a.dead) return;
+  if (name === "finale") a.currentTime = 0;
+  const p = a.play(); if (p && p.catch) p.catch(() => {});
+  fadeTo(a, vol, 900);
+}
+function duck(v, ms) { const a = tracks[curTrack]; if (a && !a.paused) fadeTo(a, v, ms); }
+function drawMute() { $("#bMute").textContent = muted ? "✕" : "♪"; $("#bMute").style.opacity = muted ? .55 : 1; }
+$("#bMute").onclick = () => {
+  muted = !muted; try { localStorage.setItem("lockbox-muted", muted ? "1" : "0"); } catch (e) {}
+  if (muted) Object.values(tracks).forEach(a => fadeTo(a, 0, 300, () => a.pause())); else music(curTrack || "title");
+  drawMute();
+};
+drawMute();
+$("#bBegin").onclick = () => { actx(); musicOn = true; $("#title").classList.add("gone"); music(st.started ? "finale" : "title"); };
 
 /* --- clock: counts up inside a puzzle, the box shows what's left of the limit --- */
 const LIMIT = CONFIG.timeLimitMinutes * 60000;
@@ -484,7 +576,7 @@ document.addEventListener("visibilitychange", () => { lastTick = Date.now(); });
 /* --- puzzle sheet --- */
 let cur = null, api = {}, hintAt = 0, resetArm = 0;
 function openPuzzle(id) {
-  cur = id; lastTick = Date.now();
+  cur = id; lastTick = Date.now(); if (curTrack !== "puzzles") music("puzzles");
   const l = LOCKS.find(l => l.id === id);
   $("#shTitle").textContent = l.name;
   const body = $("#shBody"); body.innerHTML = "";
@@ -500,6 +592,7 @@ function openPuzzle(id) {
 let justSolved = null;
 function closeSheet() {
   $("#sheet").classList.remove("on"); document.body.style.overflow = ""; cur = null;
+  music("title");
   const j = justSolved; justSolved = null; drawLocks(j);
   if (j) requestAnimationFrame(() => requestAnimationFrame(() => dropLock(j)));
 }
@@ -1133,7 +1226,7 @@ function openLid(anim) {
   if (st.started) { $("#bStart").style.display = "none"; showReveal(false); }
   else setTimeout(() => $("#bStart").classList.add("ready"), anim ? 1700 : 0);
 }
-$("#bOpen").onclick = () => { st.opened = true; save(); openLid(true); };
+$("#bOpen").onclick = () => { st.opened = true; save(); openLid(true); music("finale"); };
 
 function engineSound() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0;
@@ -1176,10 +1269,27 @@ $("#bStart").onclick = () => {
   const bs = $("#bStart"); bs.classList.remove("ready"); bs.classList.add("pressed");
   try { engineSound(); } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([60, 40, 60, 40, 60, 40, 60, 200, 400]); } catch (e) {}
-  setTimeout(() => $("#chest").classList.add("rumble"), 1300);
+  duck(.15, 400);
+  setTimeout(() => { $("#chest").classList.add("rumble"); heatWave(); }, 1300);
   setTimeout(() => { $("#chest").classList.remove("rumble"); bs.style.transition = "opacity .6s"; bs.style.opacity = 0; }, 4300);
+  setTimeout(() => duck(.6, 1500), 5200);
   setTimeout(() => { bs.style.display = "none"; showReveal(true); }, 4700);
 };
+// the engine catches: warm glow rises, the air shimmers, the last of the ice lets go
+function heatWave() {
+  const ch = $("#chest"), D = $("#hzD"), T = $("#hzT");
+  $("#heat").classList.add("on"); ch.classList.add("hazing", "thaw"); ch.style.setProperty("--frost", 0);
+  const t0 = performance.now(), dur = 5000;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), env = Math.sin(Math.PI * Math.min(1, k * 1.1));
+    D.setAttribute("scale", (16 * env).toFixed(2));
+    T.setAttribute("baseFrequency", `0.012 ${(0.05 + 0.02 * Math.sin(now / 160)).toFixed(4)}`);
+    T.setAttribute("seed", String(4 + Math.floor(now / 90) % 6));
+    if (k < 1) requestAnimationFrame(step);
+    else { ch.classList.remove("hazing"); D.setAttribute("scale", "0"); }
+  };
+  requestAnimationFrame(step);
+}
 function showReveal(anim) {
   $("#rTitle").textContent = CONFIG.revealTitle;
   $("#rLine").textContent = CONFIG.revealLine;
@@ -1200,7 +1310,8 @@ function showReveal(anim) {
 /* --- start over (with an in-page confirm, no rapid tapping needed) --- */
 function resetAll() {
   st = {found:[], solved:[], test: st.test}; save();
-  $("#chest").classList.remove("opened", "rumble"); $("#reveal").classList.remove("on");
+  $("#chest").classList.remove("opened", "rumble", "thaw", "hazing"); $("#reveal").classList.remove("on"); $("#heat").classList.remove("on");
+  music("title");
   const bs = $("#bStart"); bs.style.display = ""; bs.style.opacity = ""; bs.style.transition = ""; bs.className = "";
   $("#confirm").classList.remove("on");
   drawLocks(); say("Fresh start. All locks are back on.", "good");
