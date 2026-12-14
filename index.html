@@ -33,6 +33,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
   <h1>The lockbox</h1>
   <p>Eight frozen locks. Eight puzzles. Ten minutes on the clock.</p>
   <button class="btn" id="bBegin">Tap to start</button>
+  <canvas id="frost" aria-label="Frosted glass. Wipe it away to reveal the title."></canvas>
+  <p id="wipeHint">Wipe away the frost</p>
 </div>
 <button id="bMute" aria-label="Music on or off">♪</button>
 <main>
@@ -82,6 +84,13 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 #title p{margin:0;color:var(--mute);max-width:30ch}
 #title .btn{flex:none;min-width:220px;font-size:20px;margin-top:10px}
 #title .frosty{width:min(260px,60vw);opacity:.9}
+#frost{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:grab;transition:opacity 1.4s ease}
+#frost.clear{opacity:0;pointer-events:none}
+#wipeHint{position:absolute;left:0;right:0;max-width:none!important;bottom:16%;z-index:3;margin:0;text-align:center;pointer-events:none;font:600 20px Fredoka,sans-serif;color:#0b1d3a!important;opacity:.75;animation:hintp 2.4s ease-in-out infinite;transition:opacity .6s}
+#wipeHint.gone{opacity:0;animation:none}
+@keyframes hintp{50%{opacity:.35;transform:translateY(-4px)}}
+#title:not(.revealed) #bBegin{opacity:0;transform:scale(.8);pointer-events:none}
+#title #bBegin{transition:opacity .6s .5s,transform .6s .5s cubic-bezier(.3,1.6,.5,1)}
 #bMute{position:fixed;right:12px;bottom:12px;z-index:70;width:46px;height:46px;border-radius:50%;background:#ffffff1f;color:#fff;font:700 18px Fredoka,sans-serif;box-shadow:0 2px 8px #0006}
 .chest.opened .inside{opacity:1}
 #locks{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -361,6 +370,7 @@ const CONFIG = {
   revealSteps: ["Head to a window that looks out on the car.", "Open the MySubaru app and press start.", "Enjoy a toasty car coming to life."],
   revealFoot: "Handy for those early morning visits when (if) the snow and ice show up. It does cooling too, come summer. This year it's MySubaru; next year, maybe something more custom and less app-dependent… we'll see.",
   timeLimitMinutes: 10,
+  inOrder: true,          // codes 1-8 must be scanned in order (code 0 just opens the page)
   beatClock: "Bonus prize unlocked: breakfast in bed, made by me.",
   tollDue: "A toll is due. Payment accepted in kisses only. Pay the driver."
 };
@@ -403,7 +413,7 @@ function drawLocks(keep) {
   $("#locks").innerHTML = LOCKS.map(l => {
     const s = st.solved.includes(l.id) && l.id !== keep, f = st.found.includes(l.id) || st.test;
     const cls = s ? "gone" : f ? "found" : "hidden";
-    return `<button class="lk ${cls}" data-id="${l.id}" style="left:${l.x}%;top:${l.y}%;--r:${l.r}deg" aria-label="${f ? l.name : 'Locked'}">${lockSvg(l.art)}<span class="tag">${f ? l.name : "?"}</span></button>`;
+    return `<button class="lk ${cls}" data-id="${l.id}" style="left:${l.x}%;top:${l.y}%;--r:${l.r}deg" aria-label="${f ? l.name : 'Locked'}">${lockSvg(l.art)}<span class="tag">${f ? l.name : LOCKS.indexOf(l) + 1}</span></button>`;
   }).join("");
   const n = st.solved.length;
   const T = LOCKS.length;
@@ -448,7 +458,14 @@ function say(t, c) { const m = $("#msg"); m.textContent = t; m.className = "msg 
 function tryCode(raw) {
   const t = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   const l = LOCKS.find(l => t.endsWith(l.code) || t.includes("LOCKBOX" + l.code));
-  if (!l) { say("Hmm, that's not one of the codes.", "bad"); return false; }
+  if (!l) {
+    if (/GITHUBIO|HTTP/.test(t)) { say("That's code 0. You're already in! Now find code 1.", "good"); return false; }
+    say("Hmm, that's not one of the codes.", "bad"); return false;
+  }
+  const idx = LOCKS.indexOf(l), next = LOCKS.findIndex(x => !st.found.includes(x.id));
+  if (CONFIG.inOrder && !st.test && !st.found.includes(l.id) && idx !== next) {
+    say(`That's code ${idx + 1}. Find code ${next + 1} first!`, "bad"); return false;
+  }
   if (st.solved.includes(l.id)) { say(l.name + " is already open.", "good"); return true; }
   if (!st.found.includes(l.id)) { st.found.push(l.id); save(); }
   drawLocks(); say("Found: " + l.name + "!", "good");
@@ -1432,6 +1449,74 @@ $("#bTest").onclick = () => { st.test = !st.test; save(); drawLocks(); window.sc
 /* codes arriving in the link, e.g. page#lockbox-q7k4 */
 function fromHash() { const h = location.hash.slice(1); if (h && /lockbox/i.test(h)) { tryCode(h); history.replaceState(null, "", location.pathname + location.search); } }
 window.addEventListener("hashchange", fromHash);
+
+/* --- frost wipe on the title screen --- */
+(() => {
+  const cv = $("#frost"), cx = cv.getContext("2d"), title = $("#title");
+  let W = 0, H = 0, d = 1, cleared = false, last = null, moves = 0, swish = null;
+  const brush = document.createElement("canvas"), R = 46; brush.width = brush.height = R * 2;
+  { const b = brush.getContext("2d"), g = b.createRadialGradient(R, R, 0, R, R, R); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(.55, "rgba(0,0,0,.85)"); g.addColorStop(1, "rgba(0,0,0,0)"); b.fillStyle = g; b.fillRect(0, 0, R * 2, R * 2); }
+  function fern(x, y, a, len, depth) {
+    if (depth <= 0 || len < 3) return;
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x2, y2); cx.stroke();
+    fern(x2, y2, a + (Math.random() - .5) * .3, len * .78, depth - 1);
+    if (Math.random() < .8) fern(x + (x2 - x) * .5, y + (y2 - y) * .5, a + .7 + Math.random() * .3, len * .45, depth - 2);
+    if (Math.random() < .8) fern(x + (x2 - x) * .5, y + (y2 - y) * .5, a - .7 - Math.random() * .3, len * .45, depth - 2);
+  }
+  function paint() {
+    d = Math.min(2, devicePixelRatio || 1); W = title.clientWidth; H = title.clientHeight;
+    cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    cx.globalCompositeOperation = "source-over";
+    const g = cx.createLinearGradient(0, 0, W * .3, H);
+    g.addColorStop(0, "rgba(232,244,252,.97)"); g.addColorStop(.5, "rgba(206,228,246,.95)"); g.addColorStop(1, "rgba(220,237,250,.97)");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 60; i++) { cx.fillStyle = `rgba(255,255,255,${Math.random() * .5})`; cx.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4); }
+    cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = 1.1; cx.lineCap = "round";
+    for (let i = 0; i < 16; i++) {                            // ice ferns growing in from the edges
+      const side = i % 4, t = Math.random();
+      const [x, y, a] = side === 0 ? [t * W, 0, Math.PI / 2] : side === 1 ? [W, t * H, Math.PI] : side === 2 ? [t * W, H, -Math.PI / 2] : [0, t * H, 0];
+      fern(x, y, a + (Math.random() - .5) * .9, 40 + Math.random() * 60, 7);
+    }
+  }
+  function wipe(x0, y0, x1, y1) {
+    cx.globalCompositeOperation = "destination-out";
+    const dist = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(dist / 8));
+    for (let k = 0; k <= n; k++) cx.drawImage(brush, x0 + (x1 - x0) * k / n - R, y0 + (y1 - y0) * k / n - R);
+  }
+  function clearedShare() {
+    const img = cx.getImageData(0, 0, cv.width, cv.height).data, step = 24; let tot = 0, clear = 0;
+    for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) { tot++; if (img[(y * cv.width + x) * 4 + 3] < 90) clear++; }
+    return clear / tot;
+  }
+  function startSwish() {
+    const ac = actx(); if (!ac || swish) return;
+    const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, 2); n.loop = true;
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = .8;
+    const g = ac.createGain(); g.gain.value = 0; n.connect(f); f.connect(g); g.connect(ac.destination); n.start();
+    swish = {g, f, ac};
+  }
+  function swishLevel(v) { if (!swish) return; const t = swish.ac.currentTime; swish.g.gain.setTargetAtTime(Math.min(.12, v * .01), t, .04); swish.f.frequency.setTargetAtTime(1800 + Math.min(2600, v * 90), t, .05); }
+  function reveal() {
+    if (cleared) return; cleared = true;
+    cv.classList.add("clear"); $("#wipeHint").classList.add("gone"); title.classList.add("revealed");
+    swishLevel(0);
+    try { const ac = actx(); if (ac) { const t = ac.currentTime; [1568, 2093, 2637].forEach((f, k) => { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; const g = ac.createGain(); g.gain.setValueAtTime(.0001, t + k * .09); g.gain.exponentialRampToValueAtTime(.08, t + k * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + k * .09 + .9); o.connect(g); g.connect(ac.destination); o.start(t + k * .09); o.stop(t + k * .09 + 1); }); } } catch (e) {}
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.timeStamp]; };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} startSwish(); last = pos(e); wipe(last[0], last[1], last[0], last[1]); $("#wipeHint").classList.add("gone"); });
+  cv.addEventListener("pointermove", e => {
+    if (!last || cleared) return;
+    const p = pos(e); wipe(last[0], last[1], p[0], p[1]);
+    swishLevel(Math.hypot(p[0] - last[0], p[1] - last[1]) / Math.max(1, (p[2] - last[2]) / 16));
+    last = p;
+    if (++moves % 10 === 0 && clearedShare() > .42) reveal();
+  });
+  const up = () => { last = null; swishLevel(0); if (!cleared && clearedShare() > .42) reveal(); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  addEventListener("resize", () => { if (!cleared) paint(); });
+  paint();
+})();
 
 drawLocks(); fromHash();
 }
