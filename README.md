@@ -34,7 +34,7 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
 
 ### Hard mode (the encore)
 
-The end card offers **Up for a challenge?** Hard mode has eight harder puzzles (a 9×9 Queens, a Tango with almost no starting pieces, a Sudoku with only 9 clues, sparser Zip, a bigger Wend, a new ladder, a new Pinpoint and a 4-digit Note). Every lock is open from the start with no codes needed, and the torn note returns with new hiding spots. It's still 10 minutes on the clock, and if time runs out she starts the challenge over. Opening the box reveals a gold star, confetti and a cheer, then: *Congratulations! Enjoy the Christmas stocking surprises next!* Hard mode has its own save slot, so it never touches the gift's progress.
+The end card offers **Up for a challenge?** Hard mode has eight harder puzzles (a 9×9 Queens, a Tango with almost no starting pieces, a Sudoku with only 9 clues, sparser Zip, a bigger Wend, a new ladder, a new Pinpoint and a 4-digit Note). Every lock is open from the start with no codes needed, and the torn note returns with new hiding spots. She gets 20 minutes on the clock (set by `hardTimeLimitMinutes` in CONFIG), and if time runs out she starts the challenge over. Opening the box reveals a gold star, confetti and a cheer, then: *Congratulations! Enjoy the Christmas stocking surprises next!* Hard mode has its own save slot, so it never touches the gift's progress.
 
 ### The clock
 

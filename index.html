@@ -50,7 +50,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 <div id="toast"></div>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
-<div class="dlg" id="chal"><div><h3>Hard mode</h3><p>Eight harder puzzles, all unlocked, no codes needed. Same ten minutes on the clock, and if it runs out you start over. The torn note is back too.</p><div class="row"><button class="btn alt" id="chNo">Not now</button><button class="btn" id="chYes">Let's go</button></div></div></div>
+<div class="dlg" id="chal"><div><h3>Hard mode</h3><p>Eight harder puzzles, all unlocked, no codes needed. You get twenty minutes on the clock this time, but if it runs out you start over. The torn note is back too.</p><div class="row"><button class="btn alt" id="chNo">Not now</button><button class="btn" id="chYes">Let's go</button></div></div></div>
 <div class="dlg" id="timeUp"><div><h3>Time's up!</h3><p>The ice wins this round. Ready to take the hard mode from the top?</p><div class="row"><button class="btn alt" id="tuGift">Back to the gift</button><button class="btn" id="tuAgain">Try again</button></div></div></div>
 <div class="dlg" id="dbg"><div><h3>Debug</h3><div class="dbgcol">
   <button class="btn alt" id="bTest">test mode</button>
@@ -284,7 +284,6 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
   <p class="big" id="hrTime"></p>
   <p class="hrmsg">Enjoy the Christmas stocking surprises next!</p>
   <div class="verdict vwin" id="hrList"></div>
-  <button class="btn" id="bBackGift" style="margin-top:18px;width:100%">Back to the gift</button>
 </section>
 
 
@@ -419,7 +418,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 #confirm .row .btn.alt{background:#0000000f;color:var(--cardink);box-shadow:none}
 button{touch-action:manipulation}
 </style>
-<div id="confirm"><div><h3>Start over?</h3><p>All locks go back on, the clock resets to 10:00 and the box closes.</p><div class="row"><button class="btn alt" id="cNo">Cancel</button><button class="btn" id="cYes">Start over</button></div></div></div>
+<div id="confirm"><div><h3>Start over?</h3><p>All locks go back on, the clock resets to <span id="cLim">10:00</span> and the box closes.</p><div class="row"><button class="btn alt" id="cNo">Cancel</button><button class="btn" id="cYes">Start over</button></div></div></div>
 <style>
 /* puzzle screens: dark snowy night, snow falling behind */
 .sheet{background:linear-gradient(#0b1d3ae6,#12294fe6);color:var(--ink)}
@@ -573,6 +572,7 @@ const CONFIG = {
   revealSteps: ["Enjoy a toasty car coming to life."],
   revealFoot: "Handy for those early morning visits when (if) the snow and ice show up.\nThis year it's MySubaru. Next year, maybe something more custom and less app-dependent…",
   timeLimitMinutes: 10,
+  hardTimeLimitMinutes: 20,
   inOrder: false,          // codes 1-8 must be scanned in order (code 0 just opens the page)
   beatClock: "Bonus prize unlocked: breakfast in bed, made by me.",
   tollDue: "A toll is due. Payment accepted in kisses only. Pay the driver."
@@ -895,7 +895,8 @@ function lockPortrait() { try { screen.orientation && screen.orientation.lock &&
 $("#bBegin").onclick = () => { lockPortrait(); actx(); wire(); prime(); musicOn = true; $("#title").classList.add("gone"); music(st.started ? "finale" : "title"); };
 
 /* --- clock: counts up inside a puzzle, the box shows what's left of the limit --- */
-const LIMIT = CONFIG.timeLimitMinutes * 60000;
+const limMin = () => mode === "hard" ? CONFIG.hardTimeLimitMinutes : CONFIG.timeLimitMinutes;
+const limMs = () => limMin() * 60000;
 const fmt = ms => { ms = Math.max(0, ms); const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 const totalMs = () => Object.values(st.times || {}).reduce((a, b) => a + b, 0);
 let lastTick = 0, lastSave = 0;
@@ -909,9 +910,9 @@ function tick() {
   drawClock();
 }
 function drawClock() {
-  const tot = totalMs(), left = LIMIT - tot, done = st.solved.length === LOCKS.length;
+  const tot = totalMs(), left = limMs() - tot, done = st.solved.length === LOCKS.length;
   // snow piles up as the clock runs down: about a fifth of the screen at the limit, more if she's over
-  const dr = $("#drift"), frac = Math.min(1.4, tot / LIMIT);
+  const dr = $("#drift"), frac = Math.min(1.4, tot / limMs());
   dr.classList.toggle("melt", !!st.started);
   dr.style.setProperty("--drift", st.started ? "0px" : Math.round(innerHeight * .2 * frac * (frac > 1 ? 1.15 : 1)) + "px");
   const c = $("#clock");
@@ -1047,7 +1048,7 @@ function solved(id) {
   save(); justSolved = id;
   const w = document.createElement("div"); w.className = "win on";
   const left = LOCKS.length - st.solved.length;
-  const t = (st.times || {})[id] || 0, rem = LIMIT - totalMs();
+  const t = (st.times || {})[id] || 0, rem = limMs() - totalMs();
   const h = (st.hints || {})[id] || 0;
   w.innerHTML = `<h3>Lock ${st.solved.length}/${LOCKS.length} open</h3><div>Took ${fmt(t)}${h ? ` <small>(${h} hint${h > 1 ? "s" : ""}, +${fmt(h * PENALTY)})</small>` : ""}<br>${rem >= 0 ? fmt(rem) + " remaining" : "+" + fmt(-rem) + " over time"}</div>${api.reveal ? '<p class="wreveal"></p>' : ""}<div style="display:none">${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
   if (api.reveal) w.querySelector(".wreveal").textContent = api.reveal;
@@ -1952,10 +1953,10 @@ function showReveal(anim) {
   $("#rSteps").innerHTML = CONFIG.revealSteps.map(() => "<li></li>").join("");
   [...$("#rSteps").children].forEach((li, k) => li.textContent = CONFIG.revealSteps[k]);
   $("#rFoot").textContent = CONFIG.revealFoot;
-  const tot = totalMs(), win = tot <= LIMIT, v = $("#rClock");
+  const tot = totalMs(), win = tot <= limMs(), v = $("#rClock");
   v.className = "verdict " + (win ? "vwin" : "vtoll");
   v.innerHTML = `<b>${win ? "Beat the clock!" : "Time's up!"}</b><div class="vt"></div><div class="vp"></div><ul>${LOCKS.map(() => "<li><span></span><span></span></li>").join("")}</ul>`;
-  v.querySelector(".vt").textContent = `Finished in ${fmt(tot)} of ${CONFIG.timeLimitMinutes}:00.`;
+  v.querySelector(".vt").textContent = `Finished in ${fmt(tot)} of ${limMin()}:00.`;
   v.querySelector(".vp").textContent = win ? CONFIG.beatClock : CONFIG.tollDue;
   [...v.querySelectorAll("li")].forEach((li, k) => { li.children[0].textContent = LOCKS[k].name; li.children[1].textContent = fmt((st.times || {})[LOCKS[k].id] || 0); });
   const r = $("#reveal"); r.classList.add("on");
@@ -1974,7 +1975,8 @@ function clearBox() {
 }
 function modeText() {
   document.body.classList.toggle("hard", mode === "hard");
-  $("#hSub").textContent = mode === "hard" ? "Eight harder puzzles, no codes needed. Ten minutes. If the clock runs out, you start over." : "Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.";
+  $("#hSub").textContent = mode === "hard" ? "Eight harder puzzles, no codes needed. Twenty minutes. If the clock runs out, you start over." : "Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.";
+  $("#cLim").textContent = limMin() + ":00";
   $("#bHardJump").textContent = mode === "hard" ? "back to the gift (normal mode)" : "skip to hard mode";
 }
 function setMode(m, fresh) {
@@ -1993,7 +1995,6 @@ function resetAll() { setMode(mode, true); say(mode === "hard" ? "Hard mode, fro
 $("#bChallenge").onclick = () => $("#chal").classList.add("on");
 $("#chNo").onclick = () => $("#chal").classList.remove("on");
 $("#chYes").onclick = () => setMode("hard");
-$("#bBackGift").onclick = () => setMode("normal");
 $("#tuAgain").onclick = () => setMode("hard", true);
 $("#tuGift").onclick = () => setMode("normal");
 // hidden debug menu: three quick taps on the title
