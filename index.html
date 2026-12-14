@@ -526,6 +526,11 @@ function tools() {
   $("#tbReset").disabled = api.done;
 }
 setInterval(tools, 250);
+document.addEventListener("keydown", e => {
+  if (!cur || !api.key || api.done || !$("#sheet").classList.contains("on")) return;
+  if (e.target.tagName === "INPUT") return;
+  api.key(e);
+});
 $("#tbUndo").onclick = () => { if (!api.done && api.undo) api.undo(); };
 $("#tbHint").onclick = () => {
   if (api.done || !api.hint || Date.now() < hintAt) return;
@@ -754,7 +759,7 @@ BUILD.zip = (b, done) => {
 
 /* MINI SUDOKU */
 BUILD.sudoku = (b, done) => {
-  rules(b, "Fill the grid so every row, column and 2×3 box contains 1 to 6 exactly once. Tap a square, then a number.");
+  rules(b, "Fill the grid so every row, column and 2×3 box contains 1 to 6 exactly once. Tap a square, then a number. On a keyboard: arrow keys move, 1–6 fill, Backspace erases.");
   const puz = P.sudoku.puzzle, sol = P.sudoku.solution, g = puz.slice();
   let sel = puz.indexOf(0);
   const bd = el("div", "board s"); bd.style.gridTemplateColumns = bd.style.gridTemplateRows = "repeat(6,minmax(0,1fr))";
@@ -768,7 +773,12 @@ BUILD.sudoku = (b, done) => {
   b.appendChild(bd);
   const pad = el("div", "pad");
   const keys = [];
-  [1,2,3,4,5,6,"⌫"].forEach(v => { const k = el("button", "", typeof v === "number" ? `${v}<small></small>` : v); keys.push(k); k.onpointerdown = e => e.preventDefault(); k.onclick = () => { if (sel < 0 || puz[sel] || fin) return; g[sel] = v === "⌫" ? 0 : v; draw(); H.save(); }; pad.appendChild(k); });
+  [1,2,3,4,5,6,"⌫"].forEach(v => { const k = el("button", "", typeof v === "number" ? `${v}<small></small>` : v); keys.push(k); k.onpointerdown = e => e.preventDefault(); k.onclick = () => place(v === "⌫" ? 0 : v); pad.appendChild(k); });
+  function place(v) {
+    if (sel < 0 || puz[sel] || fin) return;
+    if (v && g[sel] !== v && 6 - g.filter(x => x === v).length <= 0) return;   // all six already placed
+    g[sel] = v; draw(); H.save();
+  }
   b.appendChild(pad);
   const stt = status(b); let fin = false;
   function conflict(i) {
@@ -802,6 +812,20 @@ BUILD.sudoku = (b, done) => {
       if (i < 0) i = g.findIndex(v => !v);
       if (i < 0) return;
       g[i] = sol[i]; sel = i; flash(cells[i]); draw(); H.save();
+    },
+    // keyboard: arrows move, 1-6 fill, Backspace/Delete erase
+    key(e) {
+      if (fin) return;
+      const mv = {ArrowUp: -6, ArrowDown: 6, ArrowLeft: -1, ArrowRight: 1}[e.key];
+      if (mv) {
+        e.preventDefault();
+        if (sel < 0) { sel = 0; draw(); return; }
+        const r = Math.floor(sel / 6), c = sel % 6;
+        if ((e.key === "ArrowLeft" && c === 0) || (e.key === "ArrowRight" && c === 5) || (e.key === "ArrowUp" && r === 0) || (e.key === "ArrowDown" && r === 5)) return;
+        sel += mv; draw(); return;
+      }
+      if (/^[1-6]$/.test(e.key)) { e.preventDefault(); place(+e.key); return; }
+      if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { e.preventDefault(); place(0); }
     }
   };
 };
