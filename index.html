@@ -760,7 +760,7 @@ BUILD.tango = (b, done) => {
     const bad = broken();
     cells.forEach((ce, i) => { ce.innerHTML = g[i] === 1 ? SUN : g[i] === 2 ? MOON : ""; if (!bad.has(i)) ce.classList.remove("bad"); });
     clearTimeout(redT);
-    if (bad.size) redT = setTimeout(() => { const b2 = broken(); cells.forEach((ce, i) => ce.classList.toggle("bad", b2.has(i))); }, 2500);
+    if (bad.size) redT = setTimeout(() => { const b2 = broken(); cells.forEach((ce, i) => ce.classList.toggle("bad", b2.has(i))); }, 1500);
     if (fin) return;
     if (g.every(v => v)) {
       if (g.every((v, i) => v === sol[i])) { fin = true; stt.textContent = ""; done(); }
