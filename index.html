@@ -80,12 +80,12 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .chest{transform-style:preserve-3d;transform-origin:50% 34% calc(var(--D,320px) * -.5);transition:transform 2s .75s cubic-bezier(.5,0,.2,1)}
 .chest.opened{transform:translateY(24%) rotateX(-90deg) scale3d(.9,.9,.9)}
 .front{position:absolute;inset:0;transform-style:preserve-3d}
-.chest .lid{transform-origin:50% 100% calc(var(--D,320px) * -1)!important;transition:transform 1.1s cubic-bezier(.4,.1,.3,1),opacity .5s 1.2s,visibility 0s 1.7s!important}
+.chest .lid{transform-origin:50% 100% calc(var(--D,320px) * -1)!important;transition:transform 1.1s cubic-bezier(.4,.1,.3,1)!important}
 .chest .lid{transform:translateZ(1px)}
 .front .icebot{transform:translateZ(1.5px)}
 .front #ice{transform:translateZ(2px)}
 .front #locks{transform:translateZ(3px)}
-.chest.opened .lid{transform:rotateX(118deg) translateZ(1px);opacity:0;visibility:hidden;pointer-events:none}
+.chest.opened .lid{transform:rotateX(118deg) translateZ(1px);opacity:0;visibility:hidden;pointer-events:none;transition:transform 1.1s cubic-bezier(.4,.1,.3,1),opacity .5s 1.2s,visibility 0s 1.7s!important}
 .interior{position:absolute;left:0;right:0;top:calc(34% - var(--D,320px));height:var(--D,320px);transform-origin:50% 100%;transform:rotateX(90deg);backface-visibility:hidden;pointer-events:none}
 .chest.opened .interior{pointer-events:auto}
 .chest.instant,.chest.instant .front,.chest.instant .interior,.chest.instant .lid,.chest.instant #bStart{transition:none!important}
@@ -205,7 +205,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
       <div class="velvet"><button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button></div>
     </div>
   </div>
-</div></div>
+</div>
+<button class="btn" id="bOpen">Open the box</button></div>
 <p class="count" id="count"></p>
 <div id="heat"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="haze" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="hzT" type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="4"/><feDisplacementMap id="hzD" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -248,14 +249,15 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .reveal.on .carpic img{animation:drivein 1.9s cubic-bezier(.12,.72,.24,1) both,idle .18s 1.9s linear infinite alternate}
 @keyframes drivein{0%{transform:translateX(118%)}82%{transform:translateX(-2.5%) rotate(-.6deg)}92%{transform:translateX(.6%) rotate(.3deg)}100%{transform:translateX(0)}}
 .reveal .foot{margin-top:16px;color:#5a6478;font-style:italic}
-#bOpen{display:none;margin:18px auto 0;max-width:320px;width:100%;font-size:20px;min-height:58px}
-#bOpen.on{display:block;animation:pulse 1.4s ease-in-out infinite}
+.stage{position:relative}
+#bOpen{display:none;position:absolute;left:50%;top:58%;z-index:20;width:min(76%,300px);min-height:64px;font-size:22px;transform:translate(-50%,-50%);box-shadow:0 5px 0 var(--gold2),0 0 0 6px #f2b63233,0 10px 30px #000a}
+#bOpen.on{display:block;animation:openPulse 1.4s ease-in-out infinite}
+@keyframes openPulse{50%{transform:translate(-50%,-50%) scale(1.06);box-shadow:0 5px 0 var(--gold2),0 0 0 12px #f2b63222,0 10px 30px #000a}}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .carpic{margin:-6px -8px 4px;border-radius:14px;overflow:hidden}
 .carpic img{display:block;width:100%;height:auto;animation:idle .18s linear infinite alternate}
 @keyframes idle{to{transform:translateY(.6px)}}
 </style>
-<button class="btn" id="bOpen">Open the box</button>
 <section class="reveal" id="reveal">
   <div class="carpic"><img src="assets/car.jpg" alt="Our car, ready to go"></div>
   <h2 id="rTitle"></h2>
