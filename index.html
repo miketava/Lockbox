@@ -611,6 +611,16 @@ let P = P_NORMAL;
 const $ = s => document.querySelector(s);
 // two save slots: the gift itself, and the hard-mode challenge that comes after it
 let mode = "normal";
+// a reload starts fresh when testing, or when the game already reached its ending
+try {
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const n = rd("lockbox-v1"), h = rd("lockbox-hard-v1"), test = n.test || h.test;
+  const hardMode = localStorage.getItem("lockbox-mode") === "hard";
+  if (test || (!hardMode && n.started) || (hardMode && h.cheered)) {
+    localStorage.removeItem("lockbox-hard-v1"); localStorage.setItem("lockbox-mode", "normal");
+    localStorage.setItem("lockbox-v1", JSON.stringify(test ? {found: [], solved: [], test: true, fast: !!(n.fast || h.fast)} : {found: [], solved: []}));
+  }
+} catch (e) {}
 try { if (localStorage.getItem("lockbox-mode") === "hard") mode = "hard"; } catch (e) {}
 let KEY = mode === "hard" ? "lockbox-hard-v1" : "lockbox-v1";
 P = mode === "hard" ? P_HARD : P_NORMAL;
