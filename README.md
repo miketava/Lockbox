@@ -1,15 +1,100 @@
-# The lockbox
+# The Lockbox
 
-A Christmas escape-box puzzle: eight padlocks, eight puzzles, one box.
-Each QR code unlocks one lock's puzzle; solving all eight opens the box.
+A Christmas escape-box puzzle game for the phone. A frozen chest is covered in eight padlocks. Each lock has a QR code hidden somewhere in the house, and each code opens a puzzle. Solve them all, open the box, and press the button inside.
 
-## Hosting
-Served by GitHub Pages from `index.html` on `main`.
-Settings → Pages → Source: "Deploy from a branch" → `main` / root.
+The whole game is one self-contained `index.html` with plain HTML, CSS and JavaScript. It needs no build step and no framework. It is served by GitHub Pages.
+
+**Play:** https://miketava.github.io/Lockbox/
+
+> This README is spoiler-free. The answer key lives in the printable QR sheet, not in this repo.
+
+---
+
+## How it plays
+
+1. **Code 0** is scanned with the phone's normal camera and opens the page.
+2. **The title screen** is frosted over. Wipe the frost away with a finger, then tap **Tap to start**.
+3. **Codes 1–8** are scanned inside the game, in order. Each one unlocks a puzzle:
+
+   | # | Puzzle | Style |
+   |---|--------|-------|
+   | 1 | The Note | Escape-room combination lock |
+   | 2 | Queens | One crown per row, column and colour region |
+   | 3 | Tango | Balance suns and moons |
+   | 4 | Zip | One path through every square, numbers in order |
+   | 5 | Crossclimb | Word ladder |
+   | 6 | Mini Sudoku | 6×6 sudoku |
+   | 7 | Pinpoint | Guess the category |
+   | 8 | Wend | Find the words that fill the grid |
+
+4. **The Note** can be opened first but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray at the bottom of the screen. Back in The Note, they appear out of order and can be dragged into place.
+5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
+6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
+
+### The clock
+
+There's a 10-minute limit across all puzzles. The clock only runs while a puzzle is open; time spent on the box screen or reading instructions doesn't count. Each puzzle's own time counts up in the centre of its header, and the time remaining sits underneath. In the last minute the music speeds up. Finishing under the limit earns a bonus prize. Going over means a toll is due.
+
+### Puzzle tools
+
+Every puzzle has a bottom bar:
+
+- **Undo** steps back one move.
+- **Hint** has a 10-second cooldown between uses.
+- **Reset** clears the puzzle and asks for a second tap to confirm.
+
+The **i** button in the header shows how to play.
+
+---
+
+## Files
+
+```
+index.html          the whole game
+assets/car.jpg      the car on the reveal card
+music/puzzles.mp3   main loop: muffled on the title/box screens, full volume inside puzzles
+music/finale.mp3    plays once when the box opens
+music/README.md     notes on the music files
+```
 
 ## Editing
-Reveal text, bonus prize and toll lines live in the `CONFIG` block at the top of the script in `index.html`.
+
+Most things worth changing live in the `CONFIG` block near the top of the script in `index.html`:
+
+| Setting | What it does |
+|---------|--------------|
+| `revealTitle`, `revealLine` | Heading and subheading on the reveal card |
+| `revealSteps` | The numbered steps on the reveal card |
+| `revealFoot` | Closing note at the bottom of the card |
+| `timeLimitMinutes` | The clock limit (default 10) |
+| `beatClock` | Message for finishing under the limit |
+| `tollDue` | Message for going over |
+| `inOrder` | `true` makes codes 1–8 work only in order; `false` allows any order |
+
+The lock list (`LOCKS`) sets each lock's number, code, art and position on the chest. The puzzle data is in the `P` object and the `W_*` constants for Wend. Each was generated and checked by a solver to have exactly one solution, so hand edits can break that.
 
 ## Testing
-- "test mode" (bottom of the page): tap any lock to play it, with a Skip button.
-- "start over" (bottom of the page, or on the reveal card): resets every lock and the clock.
+
+At the bottom of the box screen:
+
+- **test mode:** every lock can be tapped to play it, codes can be scanned in any order, and each puzzle gets a **Skip** button.
+- **start over:** after a confirmation, puts every lock back on, resets the clock and scraps, and closes the box.
+
+Progress is saved in the browser's local storage. Before handing the phone over: turn test mode off, tap **start over**, and check the phone isn't on silent. iPhones mute web audio when the silent switch is on.
+
+## QR codes
+
+- **Code 0** contains the page URL.
+- **Codes 1–8** contain plain text tokens (`LOCKBOX-XXXX`) that only mean something inside the game. Scanning one with the normal camera does nothing useful, so the game can't be started early.
+
+Each code has its number printed in the middle. If a scan fails, the code can be typed in by hand; the link for that is under the scan buttons.
+
+## Hosting
+
+GitHub Pages serves `index.html` from the root of `main`: **Settings → Pages → Deploy from a branch → `main` / root**. On a free GitHub plan the repo has to be public for Pages to work.
+
+Live camera scanning needs HTTPS, which Pages provides. Where the camera is blocked, the **Use a photo** button reads a code from a photo instead.
+
+## Credits
+
+Made by Mike for Christmas 2026. The puzzle styles are an homage to a daily puzzle habit more than 300 days long. Music made with Suno.
