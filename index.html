@@ -555,6 +555,7 @@ const MUSIC = {title: "music/title.mp3", puzzles: "music/puzzles.mp3", finale: "
 const tracks = {}; let curTrack = null, muted = false, musicOn = false;
 try { muted = localStorage.getItem("lockbox-muted") === "1"; } catch (e) {}
 Object.entries(MUSIC).forEach(([k, src]) => { const a = new Audio(); a.src = src; a.preload = "auto"; a.loop = k !== "finale"; a.volume = 0; a.onerror = () => { a.dead = true; }; tracks[k] = a; });
+window.lockboxTracks = tracks;
 function fadeTo(a, v, ms, done) {
   clearInterval(a.fadeT); const from = a.volume, t0 = Date.now();
   a.fadeT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); try { a.volume = Math.max(0, Math.min(1, from + (v - from) * k)); } catch (e) {} if (k >= 1) { clearInterval(a.fadeT); done && done(); } }, 40);
