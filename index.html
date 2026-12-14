@@ -52,7 +52,30 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .band::after{content:"";position:absolute;left:50%;top:10%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#555;box-shadow:0 30px #555,0 60px #555,0 90px #555,0 120px #555}
 .rib{position:absolute;top:0;bottom:0;left:50%;width:12%;margin-left:-6%;background:var(--red);box-shadow:inset -8px 0 #0003}
 .inside{position:absolute;left:4%;right:4%;top:28%;height:30%;border-radius:10px;background:radial-gradient(#ffd76a55,#0000);opacity:0;transition:opacity 1s .4s;z-index:1}
-.chest.opened .lid{transform:perspective(520px) rotateX(58deg)}
+/* opening: the lid tips back, the camera rises up and over, and we look down into the box */
+.front{position:absolute;inset:0;transform-origin:50% 100%;transition:transform 1.5s .85s cubic-bezier(.55,0,.25,1),opacity .7s 1.55s}
+.chest .lid{transform-origin:50% 100%!important;transition:transform 1s cubic-bezier(.3,1.2,.5,1)!important}
+.chest.opened .lid{transform:perspective(600px) rotateX(74deg)}
+.chest.opened .front{transform:perspective(700px) rotateX(38deg) translateY(38%) scale(1.18);opacity:0;pointer-events:none}
+.interior{position:absolute;left:3%;right:3%;top:5%;bottom:2%;z-index:5;opacity:0;pointer-events:none;transform-origin:50% 0;
+  transform:perspective(700px) rotateX(-58deg) translateY(-34%) scale(.88);transition:transform 1.5s 1.15s cubic-bezier(.2,.85,.25,1),opacity .7s 1.2s}
+.chest.opened .interior{opacity:1;transform:none;pointer-events:auto}
+.chest.instant .front,.chest.instant .interior,.chest.instant .lid,.chest.instant #bStart{transition:none!important}
+.lidback{position:absolute;left:5%;right:5%;top:-7%;height:13%;border-radius:14px 14px 4px 4px;border:4px solid #3a1c0a;
+  background:repeating-linear-gradient(90deg,#0000 0 23%,#0000002a 23% 24%),linear-gradient(#5d2f13,#8f4c24);box-shadow:0 6px 12px #0006}
+.lidback span{position:absolute;top:0;bottom:0;left:50%;width:12%;margin-left:-6%;background:var(--red);box-shadow:inset -6px 0 #0003}
+.rim{position:absolute;inset:0;border-radius:16px;border:5px solid #3a1c0a;
+  background:repeating-linear-gradient(90deg,#0000 0 19%,#0000002a 19% 20%),linear-gradient(135deg,#9a5429,#6a3617);box-shadow:0 22px 44px #000a}
+.cn{position:absolute;width:14%;aspect-ratio:1;border:7px solid #b9bcc4;border-radius:4px}
+.cn.tl{left:-4px;top:-4px;border-right:0;border-bottom:0}.cn.tr{right:-4px;top:-4px;border-left:0;border-bottom:0}
+.cn.bl{left:-4px;bottom:-4px;border-right:0;border-top:0}.cn.br{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.velvet{position:absolute;inset:9%;border-radius:12px;border:4px solid #3a1c0a;
+  background:radial-gradient(circle,#00000030 2px,transparent 3px) 0 0/22px 22px,radial-gradient(ellipse at 50% 42%,#c22d31,#7d141a 62%,#4a0a0e);
+  box-shadow:inset 0 16px 30px #000a,inset 0 -6px 16px #0007}
+.velvet::before{content:"";position:absolute;left:50%;top:50%;width:56%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#2a0507 55%,#5a0d12 70%,transparent 72%);box-shadow:0 0 40px #ffb84a55}
+.chest.opened .velvet::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,#ffd27a55,transparent 60%);animation:inglow 2.4s ease-in-out infinite}
+@keyframes inglow{50%{opacity:.4}}
 /* ice */
 .lid,.box{overflow:visible}
 .box{overflow:hidden}
@@ -108,7 +131,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .lk.drop{z-index:50;animation:drop 1.6s .5s cubic-bezier(.5,0,.9,.6) forwards;pointer-events:none}
 @keyframes drop{70%{opacity:1}to{transform:translate(-50%,900%) rotate(calc(var(--r) + 110deg));opacity:0}}
 .lk.gone{display:none}
-#bStart{position:absolute;left:50%;top:58%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);border-radius:50%;z-index:6;background:radial-gradient(circle at 50% 40%,#3a3f49,#111418 70%);border:6px solid #b9bcc4;box-shadow:0 0 0 4px #111,0 0 28px #f2b632aa;color:#fff;font:700 clamp(11px,3.2vw,15px)/1.1 Fredoka,sans-serif;transition:transform .7s 1s cubic-bezier(.3,1.6,.5,1)}
+#bStart{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);border-radius:50%;z-index:6;background:radial-gradient(circle at 50% 40%,#3a3f49,#111418 70%);border:6px solid #b9bcc4;box-shadow:0 0 0 4px #111,0 0 28px #f2b632aa;color:#fff;font:700 clamp(11px,3.2vw,15px)/1.1 Fredoka,sans-serif;transition:transform .7s 2.5s cubic-bezier(.3,1.6,.5,1)}
 #bStart small{display:block;color:var(--red);font-size:.8em;margin-top:4px}
 #bStart i{display:block;margin:0 auto 6px;width:32%;aspect-ratio:1;border:3px solid #f2b632;border-top-color:transparent;border-radius:50%;position:relative}
 #bStart i::after{content:"";position:absolute;left:50%;top:-30%;width:3px;height:55%;margin-left:-1.5px;background:#f2b632;border-radius:2px}
@@ -138,13 +161,20 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </style>
 <div id="testBar">TEST MODE · tap any lock to play it</div>
 <div class="chest" id="chest">
-  <div class="lid"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
-  <div class="box"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div></div>
-  <div class="icebot"><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
-  <div id="ice"></div>
-  <div class="inside"></div>
-  <div id="locks"></div>
-  <button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button>
+  <div class="front">
+    <div class="lid"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
+    <div class="box"><div class="band" style="left:14%"></div><div class="band" style="right:14%"></div><div class="rib"></div><div class="frost"></div></div>
+    <div class="icebot"><svg class="icicles" viewBox="0 0 100 10" preserveAspectRatio="none"><path class="icicle" style="--d:0.0s" d="M4 0 L5.6 6 L7.2 0Z"/><path class="icicle" style="--d:0.4s" d="M11 0 L12.6 9 L14.2 0Z"/><path class="icicle" style="--d:0.8s" d="M17 0 L18.6 5 L20.2 0Z"/><path class="icicle" style="--d:0.1s" d="M26 0 L27.6 8 L29.2 0Z"/><path class="icicle" style="--d:0.5s" d="M33 0 L34.6 4 L36.2 0Z"/><path class="icicle" style="--d:0.9s" d="M41 0 L42.6 10 L44.2 0Z"/><path class="icicle" style="--d:0.2s" d="M48 0 L49.6 6 L51.2 0Z"/><path class="icicle" style="--d:0.6s" d="M55 0 L56.6 8 L58.2 0Z"/><path class="icicle" style="--d:1.0s" d="M63 0 L64.6 5 L66.2 0Z"/><path class="icicle" style="--d:0.3s" d="M70 0 L71.6 9 L73.2 0Z"/><path class="icicle" style="--d:0.7s" d="M78 0 L79.6 6 L81.2 0Z"/><path class="icicle" style="--d:0.0s" d="M85 0 L86.6 8 L88.2 0Z"/><path class="icicle" style="--d:0.4s" d="M92 0 L93.6 5 L95.2 0Z"/></svg></div>
+    <div id="ice"></div>
+    <div class="inside"></div>
+    <div id="locks"></div>
+  </div>
+  <div class="interior">
+    <div class="lidback"><span></span></div>
+    <div class="rim"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+      <div class="velvet"><button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button></div>
+    </div>
+  </div>
 </div>
 <p class="count" id="count"></p>
 <div id="heat"></div>
@@ -1408,10 +1438,24 @@ BUILD.wend = (b, done) => {
 
 /* --- open the box --- */
 function openLid(anim) {
-  $("#chest").classList.add("opened");
+  const ch = $("#chest");
+  if (!anim) { ch.classList.add("instant"); requestAnimationFrame(() => requestAnimationFrame(() => ch.classList.remove("instant"))); }
+  ch.classList.add("opened");
   $("#bOpen").classList.remove("on");
+  if (anim) { creak(); setTimeout(() => ch.scrollIntoView({behavior: "smooth", block: "center"}), 900); }
   if (st.started) { $("#bStart").style.display = "none"; showReveal(false); }
-  else setTimeout(() => $("#bStart").classList.add("ready"), anim ? 1700 : 0);
+  else setTimeout(() => $("#bStart").classList.add("ready"), anim ? 3100 : 0);
+}
+// a wooden hinge creak as the lid swings open
+function creak() {
+  const ac = actx(); if (!ac) return; const t = ac.currentTime + .05;
+  const o = ac.createOscillator(); o.type = "sawtooth";
+  o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(140, t + .5); o.frequency.linearRampToValueAtTime(110, t + .9);
+  const am = ac.createOscillator(); am.frequency.value = 38; const amg = ac.createGain(); amg.gain.value = .5; am.connect(amg);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 4;
+  const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.09, t + .08); g.gain.setValueAtTime(.09, t + .7); g.gain.exponentialRampToValueAtTime(.0001, t + 1);
+  amg.connect(g.gain); o.connect(bp); bp.connect(g); g.connect(ac.destination);
+  o.start(t); am.start(t); o.stop(t + 1.05); am.stop(t + 1.05);
 }
 $("#bOpen").onclick = () => { actx(); wire(); musicOn = true; st.opened = true; save(); openLid(true); music("finale"); };
 
@@ -1497,7 +1541,7 @@ function showReveal(anim) {
 /* --- start over (with an in-page confirm, no rapid tapping needed) --- */
 function resetAll() {
   st = {found:[], solved:[], test: st.test}; save();
-  $("#chest").classList.remove("opened", "rumble", "thaw", "hazing"); $("#reveal").classList.remove("on"); $("#heat").classList.remove("on");
+  $("#chest").classList.remove("opened", "rumble", "thaw", "hazing", "instant"); $("#reveal").classList.remove("on"); $("#heat").classList.remove("on");
   music("title");
   const bs = $("#bStart"); bs.style.display = ""; bs.style.opacity = ""; bs.style.transition = ""; bs.className = "";
   $("#confirm").classList.remove("on");
