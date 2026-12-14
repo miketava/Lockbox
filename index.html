@@ -312,6 +312,35 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 button{touch-action:manipulation}
 </style>
 <div id="confirm"><div><h3>Start over?</h3><p>All locks go back on, the clock resets to 10:00 and the box closes.</p><div class="row"><button class="btn alt" id="cNo">Cancel</button><button class="btn" id="cYes">Start over</button></div></div></div>
+<style>
+/* puzzle screens: dark snowy night, snow falling behind */
+.sheet{background:linear-gradient(#0b1d3ae6,#12294fe6);color:var(--ink)}
+.sh-top{background:#0b1d3af2;border-bottom:2px solid #ffffff1a}
+.sh-top h2{color:var(--ink)}
+.sh-top>button,.sh-top .tools button{background:#ffffff17!important;color:var(--ink)!important}
+.sh-top .tools #tbHint{background:var(--gold)!important;color:#2a1a00!important}
+#shTime{color:var(--mute)}#shTime b{color:var(--ink)}#shTime .over{color:#ff8a80}
+.sheet .rules{color:var(--mute)}
+.sheet .status{color:var(--ink)}.sheet .status.bad{color:#ff8a80}
+.sheet .cbtn{background:#ffffff17;color:var(--ink)}
+.sheet .board{border-color:#0b1d3a;box-shadow:0 6px 24px #0008}
+.sheet .pad button{background:#ffffff17;color:var(--ink)}.sheet .pad small{color:var(--mute)}
+.sheet .rung .clue{color:var(--mute)}.sheet .rung.live .clue{color:var(--ink)}
+.sheet .mid .rung{background:#ffffff10;box-shadow:none}
+.sheet .rung .grip{color:var(--mute)}
+.sheet .word input{border-color:#0b1d3a}
+.sheet .word input:disabled{background:#ffffff26;color:#ffffff80;border-color:#ffffff30}
+.sheet .pp div{background:#ffffff14;color:#ffffff55}.sheet .pp div.on{background:#ffd76a;color:#1b2333}
+.sheet .guesses{color:var(--mute)}
+.sheet .ginput input{border-color:#0b1d3a}.sheet .ginput button{background:var(--gold);color:#2a1a00}
+.sheet .dial button{background:#ffffff17;color:var(--ink)}.sheet .dial div{background:#06122a;border:2px solid #ffffff22}
+.sheet .ctrls .cbtn[style]{background:var(--gold)!important;color:#2a1a00!important}
+.sheet .wrow b{background:#ffffff1a;color:var(--ink)}
+.sheet .win{box-shadow:0 8px 30px #0008}
+body.insheet main{visibility:hidden}
+.sheet .note{color:#1b2333}
+.sheet .note .g{background:#0000001a}
+</style>
 <div class="sheet" id="sheet">
   <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle"></h2><div id="shTime"></div><div class="tools"><button id="tbUndo">Undo</button><button id="tbHint">Hint</button><button id="tbReset">Reset</button></div></div>
   <div class="sh-body" id="shBody"></div>
@@ -621,12 +650,12 @@ function openPuzzle(id) {
   resetArm = 0; $("#tbReset").textContent = "Reset";
   if (st.test) { const sk = el("button", "cbtn", "Skip (test mode)"); sk.style.marginTop = "18px"; sk.style.width = "100%"; sk.onclick = () => { sk.remove(); solved(id); }; body.appendChild(sk); }
   $("#sheet").classList.add("on"); $("#sheet").scrollTop = 0;
-  document.body.style.overflow = "hidden";
+  document.body.style.overflow = "hidden"; document.body.classList.add("insheet");
   tools();
 }
 let justSolved = null;
 function closeSheet() {
-  $("#sheet").classList.remove("on"); document.body.style.overflow = ""; cur = null;
+  $("#sheet").classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("insheet"); cur = null;
   music("title");
   const j = justSolved; justSolved = null; drawLocks(j);
   if (j) requestAnimationFrame(() => requestAnimationFrame(() => dropLock(j)));
