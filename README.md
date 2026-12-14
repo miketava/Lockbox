@@ -28,12 +28,13 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
    | 8 | Wend | Find the words that fill the grid |
 
 4. **The Note** can be opened at any time but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray (bottom of the box screen, or beside the timer inside a puzzle). Back in The Note, new scraps arrive crumpled; a few taps smooth each one out, and they can be dragged into place.
+   After a successful scan, a full-screen card shows which lock was found before its puzzle opens.
 5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
 6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
 
 ### The clock
 
-There's a 10-minute limit across all puzzles. The clock only runs while a puzzle is open; time spent on the box screen or reading instructions doesn't count. Each puzzle's own time counts up in the centre of its header, and the time remaining sits underneath. In the last minute the music speeds up. Finishing under the limit earns a bonus prize. Going over means a toll is due.
+There's a 10-minute limit across all puzzles. The clock only runs while a puzzle is open; time spent on the box screen or reading instructions doesn't count. Each puzzle's own time counts up in the centre of its header, and the time remaining sits underneath. In the last minute the music speeds up. Snow also piles up at the bottom of the screen as the clock runs down, and the snowfall turns into a blizzard for the last few locks. Finishing under the limit earns a bonus prize. Going over means a toll is due.
 
 ### Puzzle tools
 
@@ -53,6 +54,8 @@ Every move has its own little sound, and on Android a short vibration: ticks alo
 
 ```
 index.html          the whole game
+manifest.webmanifest  home-screen install settings (portrait, full screen)
+assets/icon-*.png   home-screen icons
 assets/car.jpg      the car on the reveal card
 music/puzzles.mp3   main loop: muffled on the title/box screens, full volume inside puzzles
 music/finale.mp3    plays once when the box opens
@@ -80,6 +83,7 @@ The lock list (`LOCKS`) sets each lock's number, code, art and position on the c
 At the bottom of the box screen:
 
 - **test mode:** every lock can be tapped to play it, and each puzzle gets a **Skip** button.
+- **fast clock (20×):** only shown in test mode; each second inside a puzzle counts as 20, to preview the snowdrift and the last-minute speed-up.
 - **start over:** after a confirmation, puts every lock back on, resets the clock and scraps, and closes the box.
 
 Progress is saved in the browser's local storage. Before handing the phone over: turn test mode off, tap **start over**, and check the phone isn't on silent. iPhones mute web audio when the silent switch is on.
@@ -94,6 +98,8 @@ Each code has its number printed in the middle. Code 1 belongs to The Note, whic
 ## Hosting
 
 GitHub Pages serves `index.html` from the root of `main`: **Settings → Pages → Deploy from a branch → `main` / root**. On a free GitHub plan the repo has to be public for Pages to work.
+
+The game is built for portrait. It asks the browser to lock to portrait (Android allows this in full screen, or when added to the home screen), and shows a "turn your phone upright" screen if it's held sideways anywhere else.
 
 Live camera scanning needs HTTPS, which Pages provides. Where the camera is blocked, the **Use a photo** button reads a code from a photo instead.
 
