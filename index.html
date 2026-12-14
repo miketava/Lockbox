@@ -114,6 +114,9 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .clock{text-align:center;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:#ffffff10;max-width:330px;color:var(--mute);font-size:14px}
 .clock b{display:block;font:700 30px/1.1 Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .clock.over b{color:#ff8a80}
+.clock.hurry b,#shTime.hurry span:last-child{color:#ffb4a8;animation:hurry .9s ease-in-out infinite}
+@keyframes hurry{50%{transform:scale(1.08);color:#ff6b5e}}
+#shTime span{display:inline-block}
 #shTime{width:100%;display:flex;justify-content:space-between;font:600 15px Fredoka,sans-serif;color:#4a5468;font-variant-numeric:tabular-nums;padding:0 4px}
 #shTime b{color:var(--cardink)}#shTime .over{color:var(--red)}
 .verdict{margin:18px 0 0;padding:14px;border:2px dashed #c9c2b4;border-radius:14px}
@@ -184,11 +187,13 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 #bOpen{display:none;margin:18px auto 0;max-width:320px;width:100%;font-size:20px;min-height:58px}
 #bOpen.on{display:block;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
-.car{width:180px;margin:4px auto 0;display:block}
+.carpic{margin:-6px -8px 4px;border-radius:14px;overflow:hidden}
+.carpic img{display:block;width:100%;height:auto;animation:idle .18s linear infinite alternate}
+@keyframes idle{to{transform:translateY(.6px)}}
 </style>
 <button class="btn" id="bOpen">Open the box</button>
 <section class="reveal" id="reveal">
-  <svg class="car" viewBox="0 0 200 90" aria-hidden="true"><path d="M20 62 L30 40 Q36 30 50 28 L130 26 Q146 26 156 36 L172 50 Q186 52 188 62 L188 68 L14 68 Z" fill="#1f4fa8"/><path d="M52 34 L80 32 L80 48 L40 48 Z M88 32 L128 31 Q140 32 148 46 L88 48 Z" fill="#cfe3ff"/><circle cx="52" cy="70" r="13" fill="#222"/><circle cx="52" cy="70" r="5" fill="#aaa"/><circle cx="150" cy="70" r="13" fill="#222"/><circle cx="150" cy="70" r="5" fill="#aaa"/><path d="M186 40 q8 -8 4 -18 M178 36 q6 -10 2 -20" stroke="#f2b632" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <div class="carpic"><img src="assets/car.jpg" alt="Our car, ready to go"></div>
   <h2 id="rTitle"></h2>
   <p class="big" id="rLine"></p>
   <ol id="rSteps"></ol>
@@ -579,34 +584,65 @@ const snow = (() => {
   };
 })();
 
-/* --- music: drop your songs into the repo as music/title.mp3, music/puzzles.mp3, music/finale.mp3 --- */
-const MUSIC = {title: "music/title.mp3", puzzles: "music/puzzles.mp3", finale: "music/finale.mp3"};
-const tracks = {}; let curTrack = null, muted = false, musicOn = false;
+/* --- music: one puzzle track that sounds far away on the title/box screens and opens up inside a puzzle,
+       plus a finale that plays once. Files: music/puzzles.mp3, music/finale.mp3 --- */
+const MUSIC = {puzzles: "music/puzzles.mp3", finale: "music/finale.mp3"};
+const FAR = {gain: .3, cutoff: 650}, NEAR = {gain: .6, cutoff: 18000};
+const tracks = {}; let curTrack = null, muted = false, musicOn = false, wired = false;
 try { muted = localStorage.getItem("lockbox-muted") === "1"; } catch (e) {}
-Object.entries(MUSIC).forEach(([k, src]) => { const a = new Audio(); a.src = src; a.preload = "auto"; a.loop = k !== "finale"; a.volume = 0; a.onerror = () => { a.dead = true; }; tracks[k] = a; });
+Object.entries(MUSIC).forEach(([k, src]) => { const a = new Audio(); a.src = src; a.preload = "auto"; a.loop = k !== "finale"; a.onerror = () => { a.dead = true; }; tracks[k] = a; });
 window.lockboxTracks = tracks;
-function fadeTo(a, v, ms, done) {
-  clearInterval(a.fadeT); const from = a.volume, t0 = Date.now();
-  a.fadeT = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / ms); try { a.volume = Math.max(0, Math.min(1, from + (v - from) * k)); } catch (e) {} if (k >= 1) { clearInterval(a.fadeT); done && done(); } }, 40);
+// route each track through a low-pass filter and a gain node (gain also works on iPhones, where audio.volume is ignored)
+function wire() {
+  if (wired) return; wired = true;
+  const ac = actx();
+  Object.values(tracks).forEach(a => {
+    a.volume = 1;
+    if (!ac) { a.volume = 0; return; }
+    try {
+      const src = ac.createMediaElementSource(a), lp = ac.createBiquadFilter(), g = ac.createGain();
+      lp.type = "lowpass"; lp.frequency.value = NEAR.cutoff; lp.Q.value = .5; g.gain.value = 0;
+      src.connect(lp); lp.connect(g); g.connect(ac.destination); a.lp = lp; a.g = g;
+    } catch (e) { a.volume = 0; }
+  });
 }
-function music(name, vol = .55) {
+function setLevel(a, gain, cutoff, secs) {
+  const ac = actx();
+  if (a.g && ac) {
+    const t = ac.currentTime;
+    a.g.gain.cancelScheduledValues(t); a.g.gain.setTargetAtTime(gain, t, secs / 3);
+    if (cutoff) { a.lp.frequency.cancelScheduledValues(t); a.lp.frequency.setTargetAtTime(cutoff, t, secs / 3); }
+  } else { try { a.volume = Math.max(0, Math.min(1, gain)); } catch (e) {} }
+}
+function playTrack(a) { if (a.dead) return; if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
+function music(name) {
   curTrack = name;
   if (!musicOn || muted) return;
-  Object.entries(tracks).forEach(([k, a]) => { if (k !== name && !a.paused) fadeTo(a, 0, 700, () => a.pause()); });
-  const a = tracks[name]; if (!a || a.dead) return;
-  if (name === "finale") a.currentTime = 0;
-  const p = a.play(); if (p && p.catch) p.catch(() => {});
-  fadeTo(a, vol, 900);
+  const pz = tracks.puzzles, fin = tracks.finale;
+  if (name === "finale") {
+    setLevel(pz, 0, null, .8); setTimeout(() => { if (curTrack === "finale") pz.pause(); }, 1200);
+    fin.currentTime = 0; playTrack(fin); setLevel(fin, NEAR.gain, NEAR.cutoff, .3);
+    return;
+  }
+  if (!fin.paused) { setLevel(fin, 0, null, .6); setTimeout(() => fin.pause(), 900); }
+  playTrack(pz);                                              // same track, same timestamp: only the "distance" changes
+  const lv = name === "puzzles" ? NEAR : FAR;
+  setLevel(pz, lv.gain, lv.cutoff, name === "puzzles" ? .6 : 1.2);
 }
-function duck(v, ms) { const a = tracks[curTrack]; if (a && !a.paused) fadeTo(a, v, ms); }
+function duck(v, ms) { const a = tracks[curTrack === "finale" ? "finale" : "puzzles"]; if (a && !a.paused) setLevel(a, v, null, ms / 1000); }
 function drawMute() { $("#bMute").textContent = muted ? "✕" : "♪"; $("#bMute").style.opacity = muted ? .55 : 1; }
 $("#bMute").onclick = () => {
   muted = !muted; try { localStorage.setItem("lockbox-muted", muted ? "1" : "0"); } catch (e) {}
-  if (muted) Object.values(tracks).forEach(a => fadeTo(a, 0, 300, () => a.pause())); else music(curTrack || "title");
+  if (muted) Object.values(tracks).forEach(a => { setLevel(a, 0, null, .3); setTimeout(() => a.pause(), 400); });
+  else music(curTrack || "title");
   drawMute();
 };
 drawMute();
-$("#bBegin").onclick = () => { actx(); musicOn = true; $("#title").classList.add("gone"); music(st.started ? "finale" : "title"); };
+function prime() {
+  // start-and-pause every track inside the first tap so later plays are allowed on phones
+  Object.values(tracks).forEach(a => { if (a.dead || !a.paused) return; const p = a.play(); if (p && p.then) p.then(() => { if (a !== tracks.puzzles || curTrack === "finale") a.pause(); }).catch(() => {}); });
+}
+$("#bBegin").onclick = () => { actx(); wire(); prime(); musicOn = true; $("#title").classList.add("gone"); music(st.started ? "finale" : "title"); };
 
 /* --- clock: counts up inside a puzzle, the box shows what's left of the limit --- */
 const LIMIT = CONFIG.timeLimitMinutes * 60000;
@@ -627,7 +663,12 @@ function drawClock() {
   const tot = totalMs(), left = LIMIT - tot, done = st.solved.length === LOCKS.length;
   const c = $("#clock");
   c.style.display = done ? "none" : "";
-  c.className = "clock" + (left < 0 ? " over" : "");
+  const hurry = left <= 60000 && !done && !st.started;
+  c.className = "clock" + (left < 0 ? " over" : hurry ? " hurry" : "");
+  // last minute: the music speeds up 30%, same pitch
+  const pz = tracks.puzzles, rate = hurry ? 1.3 : 1;
+  if (pz && pz.playbackRate !== rate) { try { pz.preservesPitch = true; pz.webkitPreservesPitch = true; pz.playbackRate = rate; } catch (e) {} if (hurry) $("#shTime").classList.add("hurry"); }
+  if (!hurry) $("#shTime").classList.remove("hurry");
   c.innerHTML = left >= 0 ? `<b>${fmt(left)}</b>left on the clock · it only runs inside a puzzle` : `<b>+${fmt(-left)}</b>over the limit · a toll is building up…`;
   if (cur) {
     const mine = (st.times || {})[cur] || 0;
@@ -1290,7 +1331,7 @@ function openLid(anim) {
   if (st.started) { $("#bStart").style.display = "none"; showReveal(false); }
   else setTimeout(() => $("#bStart").classList.add("ready"), anim ? 1700 : 0);
 }
-$("#bOpen").onclick = () => { st.opened = true; save(); openLid(true); music("finale"); };
+$("#bOpen").onclick = () => { actx(); wire(); musicOn = true; st.opened = true; save(); openLid(true); music("finale"); };
 
 function engineSound() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0;
