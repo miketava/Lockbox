@@ -172,9 +172,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 #tbHint{background:#ffe7a3!important}
 .hintflash{animation:hf 1.6s ease-out}
 @keyframes hf{0%,60%{box-shadow:inset 0 0 0 4px #f2b632,0 0 14px #f2b632}100%{box-shadow:none}}
-.rung input::placeholder{color:#c9c2b4;letter-spacing:14px}
 .rung.live .clue{font-style:normal;font-weight:800;color:#1b2333;font-size:15px}
-.rung input.dash{border-style:dashed;border-color:var(--red);color:#b33;text-decoration:line-through}
+.word.dash input{border-style:dashed;border-color:var(--red);color:#b33;text-decoration:line-through}
 .dial div.set{background:var(--ok);color:#fff}
 .sh-body{width:100%;max-width:480px;margin:0 auto;padding:14px 16px 40px}
 .rules{margin:0 0 14px;color:#4a5468;font-size:15px}
@@ -217,15 +216,17 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .pad button{min-height:50px;border-radius:12px;background:#0000000f;font:700 22px Fredoka,sans-serif;color:var(--cardink)}
 /* ladder */
 .rung{display:flex;align-items:center;gap:10px;margin:4px 0;transition:background .3s}
-.rung input{width:100%;max-width:220px;min-height:52px;border:3px solid var(--cardink);border-radius:12px;text-align:center;font:700 26px Fredoka,sans-serif;letter-spacing:14px;text-transform:uppercase;padding-left:14px;background:#fff;color:var(--cardink)}
-.rung input:disabled{background:#e8e3d9;color:#999}
-.rung input.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.word{display:flex;gap:5px;flex:none}
+.word input{width:40px;height:50px;padding:0;border:3px solid var(--cardink);border-radius:10px;text-align:center;font:700 24px Fredoka,sans-serif;text-transform:uppercase;background:#fff;color:var(--cardink);caret-color:transparent}
+.word input:focus{outline:none;background:#ffe7a3}
+.word input::placeholder{color:#c9c2b4}
+.word input:disabled{background:#e8e3d9;color:#999}
+.word.ok input{background:var(--ok);border-color:var(--ok);color:#fff}
 .rung .clue{flex:1;font-size:14.5px;color:#4a5468}
 .ladder,.mid{display:flex;flex-direction:column;align-items:stretch}
 .rung .grip{width:40px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:26px;color:#8a8f9a;touch-action:none;cursor:grab}
 .solved .rung .grip{visibility:hidden}
 .mid .rung{background:#fff;border-radius:14px;padding:4px 0 4px 4px;box-shadow:0 2px 0 #0001}
-.rung input{max-width:170px}
 .rung .clue{font-size:14px;line-height:1.3}
 .mid .rung.drag{position:relative;z-index:5;box-shadow:0 10px 24px #0003;transition:none}
 .lockrung .clue{font-style:italic}
@@ -693,6 +694,7 @@ BUILD.zip = (b, done) => {
   const pl = document.createElementNS(svgNS, "polyline");
   pl.setAttribute("fill", "none"); pl.setAttribute("stroke", "#f2b632"); pl.setAttribute("stroke-width", ".5"); pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("stroke-linejoin", "round");
   sv.appendChild(pl); bd.appendChild(sv);
+  const arrows = document.createElementNS(svgNS, "g"); sv.appendChild(arrows);
   const cells = [];
   for (let i = 0; i < n*n; i++) { const ce = el("div", "cell", nums[i] ? `<span class="num">${nums[i]}</span>` : ""); cells.push(ce); bd.appendChild(ce); }
   b.appendChild(bd);
@@ -700,24 +702,41 @@ BUILD.zip = (b, done) => {
   const H = mkHist(() => path, v => { path = v; draw(); });
   const adj = (a, c) => Math.abs(Math.floor(a/n) - Math.floor(c/n)) + Math.abs(a%n - c%n) === 1;
   const nextNum = () => path.filter(p => nums[p]).length + 1;
-  function step(i) {
+  function step(i, tap) {
     if (fin || i == null) return;
     if (!path.length) { if (i === start) path.push(i); else { stt.textContent = "Start at 1."; stt.className = "status bad"; } draw(); return; }
     const last = path[path.length - 1];
     if (i === last) return;
     const k = path.indexOf(i);
-    if (k >= 0) { path = path.slice(0, k + 1); draw(); return; }
+    if (k >= 0) {
+      if (tap) { path = path.slice(0, k + 1); draw(); }          // a deliberate tap on the line cuts back to it
+      else if (k === path.length - 2) { path.pop(); draw(); }    // dragging back along the line undoes one square
+      return;                                                    // brushing over older parts of the line does nothing
+    }
     if (!adj(last, i)) return;
     if (nums[i] && nums[i] !== nextNum()) return;
     path.push(i); draw();
   }
   let down = false;
-  bd.addEventListener("pointerdown", e => { down = true; try { bd.setPointerCapture(e.pointerId); } catch (x) {} step(cellAt(bd, n, e)); });
+  bd.addEventListener("pointerdown", e => { down = true; try { bd.setPointerCapture(e.pointerId); } catch (x) {} step(cellAt(bd, n, e), true); });
   bd.addEventListener("pointermove", e => { if (down) step(cellAt(bd, n, e)); });
   const end = () => { if (down) H.save(); down = false; };
   bd.addEventListener("pointerup", end); bd.addEventListener("pointercancel", end);
   function draw() {
     pl.setAttribute("points", path.map(p => `${p%n + .5},${Math.floor(p/n) + .5}`).join(" "));
+    arrows.innerHTML = "";
+    const xy = p => [p % n + .5, Math.floor(p / n) + .5];
+    path.forEach((p, k) => {
+      if (!k) return;
+      const [x0, y0] = xy(path[k - 1]), [x1, y1] = xy(p), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+      const tip = k === path.length - 1;
+      const g = document.createElementNS(svgNS, "path");
+      g.setAttribute("d", tip ? "M-.06,-.2 L.2,0 L-.06,.2 Z" : "M-.08,-.12 L.06,0 L-.08,.12");
+      g.setAttribute("transform", `translate(${tip ? x1 : (x0 + x1) / 2},${tip ? y1 : (y0 + y1) / 2}) rotate(${ang})`);
+      g.setAttribute("fill", tip ? "#1b2333" : "none"); g.setAttribute("stroke", "#1b2333"); g.setAttribute("stroke-width", tip ? ".02" : ".05");
+      g.setAttribute("stroke-linecap", "round"); g.setAttribute("stroke-linejoin", "round"); g.setAttribute("opacity", tip ? ".85" : ".45");
+      arrows.appendChild(g);
+    });
     cells.forEach((ce, i) => ce.style.background = path.includes(i) ? "#fff3cf" : "");
     stt.textContent = path.length ? `${path.length} / 36 squares` : ""; stt.className = "status";
     if (!fin && path.length === 36 && nums[path[35]] === K) { fin = true; stt.textContent = ""; done(); }
@@ -787,6 +806,38 @@ BUILD.sudoku = (b, done) => {
   };
 };
 
+/* a word made of single-letter boxes; tap any box to type there */
+function letterBoxes(len, locked) {
+  const wrap = el("div", "word"), boxes = [];
+  const fire = () => wrap.dispatchEvent(new Event("wordinput"));
+  for (let k = 0; k < len; k++) {
+    const b = el("input"); b.maxLength = 2; b.autocapitalize = "characters"; b.autocomplete = "off"; b.spellcheck = false; b.placeholder = "_"; b.disabled = locked;
+    b.addEventListener("focus", () => setTimeout(() => { try { b.select(); } catch (e) {} }, 0));
+    b.addEventListener("input", () => {
+      const ch = (b.value.toUpperCase().match(/[A-Z]/g) || []).pop() || "";
+      b.value = ch;
+      if (ch && k < len - 1) boxes[k + 1].focus();
+      fire();
+    });
+    b.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !b.value && k > 0) { e.preventDefault(); boxes[k - 1].value = ""; boxes[k - 1].focus(); fire(); }
+      else if (e.key === "ArrowLeft" && k > 0) { e.preventDefault(); boxes[k - 1].focus(); }
+      else if (e.key === "ArrowRight" && k < len - 1) { e.preventDefault(); boxes[k + 1].focus(); }
+    });
+    boxes.push(b); wrap.appendChild(b);
+  }
+  return {
+    el: wrap, boxes, classList: wrap.classList,
+    get offsetWidth() { return wrap.offsetWidth; },
+    get value() { return boxes.map(b => b.value).join(""); },
+    set value(v) { boxes.forEach((b, k) => b.value = v[k] || ""); },
+    get disabled() { return boxes[0].disabled; },
+    set disabled(d) { boxes.forEach(b => b.disabled = d); },
+    focus(k = 0) { boxes[Math.min(k, len - 1)].focus(); },
+    addEventListener(type, fn) { if (type === "input") wrap.addEventListener("wordinput", fn); }
+  };
+}
+
 /* CROSSCLIMB */
 BUILD.climb = (b, done) => {
   rules(b, "Fill in the five middle words from their clues. They start out of order, and you can drag them around with ≡ while you work. Get all five right and they snap into a ladder where each word changes one letter. Then the top and bottom unlock.");
@@ -800,8 +851,10 @@ BUILD.climb = (b, done) => {
   const ORDER = ["CORD", "CARD", "CART", "WART", "WARD"];
   const mk = (word, clue, locked) => {
     const r = el("div", "rung" + (locked ? " lockrung" : ""));
-    const i = el("input"); i.maxLength = 4; i.autocapitalize = "characters"; i.autocomplete = "off"; i.spellcheck = false; i.disabled = locked; i.placeholder = "____";
-    r.append(i, el("div", "clue", clue));
+    const i = letterBoxes(4, locked);
+    r.append(i.el, el("div", "clue", clue));
+    // tapping the clue (or anywhere on the rung that isn't a letter) starts at the first letter
+    r.addEventListener("pointerdown", e => { if (e.target.closest(".grip") || e.target.tagName === "INPUT" || i.disabled) return; e.preventDefault(); i.focus(0); });
     if (!locked) r.appendChild(el("div", "grip", "≡"));
     r.dataset.w = word; return {r, i, w: word};
   };
@@ -848,8 +901,10 @@ BUILD.climb = (b, done) => {
           top.i.focus();
         }, 800);
       } else {
-        rows.forEach(x => x.i.classList.add("dash")); shake(mid);
-        info.textContent = "Not quite. At least one of these is wrong."; info.className = "status bad";
+        const wrong = rows.filter(x => x.i.value !== x.w);
+        if (wrong.length === 1) { wrong[0].i.classList.add("dash"); shake(wrong[0].r); info.textContent = "So close. One word is wrong."; }
+        else { rows.forEach(x => x.i.classList.add("dash")); shake(mid); info.textContent = "Not quite. More than one of these is wrong."; }
+        info.className = "status bad";
       }
     } else if (phase === "ends") {
       if (top.i.value.length < 4 || bot.i.value.length < 4) return;
@@ -857,12 +912,12 @@ BUILD.climb = (b, done) => {
         phase = "done"; fin = true; [top, bot].forEach(x => { x.i.classList.add("ok"); x.i.disabled = true; });
         info.textContent = ""; done();
       } else {
-        [top, bot].forEach(x => x.i.classList.add("dash")); shake(lad);
-        info.textContent = "Not quite. One of the ends is wrong."; info.className = "status bad";
+        const wrong = [top, bot].filter(x => x.i.value !== x.w);
+        wrong.forEach(x => { x.i.classList.add("dash"); shake(x.r); });
+        info.textContent = wrong.length === 1 ? "So close. One end is wrong." : "Not quite. Both ends are wrong."; info.className = "status bad";
       }
     }
   }
-  [top, ...rows, bot].forEach(x => x.i.addEventListener("focus", () => { const end = () => { try { x.i.setSelectionRange(9, 9); } catch (e) {} }; end(); setTimeout(end, 0); }));
   [top, ...rows, bot].forEach(x => x.i.addEventListener("input", () => {
     x.i.value = x.i.value.toUpperCase().replace(/[^A-Z]/g, "");
     clearDash(); H.save(); evaluate();
@@ -967,7 +1022,7 @@ BUILD.escape = (b, done) => {
 
 /* WEND */
 BUILD.wend = (b, done) => {
-  rules(b, W_WORDS.length + " words wind through the grid, and every letter belongs to exactly one of them. Drag through neighbouring letters (no diagonals, no crossing the dark squares) to spell a word. Press and hold a found word to release it. Theme: winter mornings.");
+  rules(b, W_WORDS.length + " words wind through the grid, and every letter belongs to exactly one of them. Drag through neighbouring letters (no diagonals, no crossing the dark squares) to spell a word. If you let go mid-word, the letters stay: press the last one to keep going, or slide back to erase. Press and hold a found word to release it. Theme: winter mornings.");
   const n = W_N, L = W_GRID.split(""), words = W_WORDS;
   const owner = Array(n * n).fill(-1); let path = [], found = [];
   const shown = words.map(() => 0);
@@ -1007,7 +1062,12 @@ BUILD.wend = (b, done) => {
       return;
     }
     try { bd.setPointerCapture(e.pointerId); } catch (x) {}
-    down = true; path = [i]; draw();
+    down = true;
+    const k = path.indexOf(i), last = path[path.length - 1];
+    if (k >= 0) path = path.slice(0, k + 1);                 // grab the line at the tip (or cut back to where you pressed)
+    else if (path.length && adj(last, i)) path.push(i);       // carry on from the tip
+    else path = [i];                                          // start a new word somewhere else
+    draw();
   });
   bd.addEventListener("pointermove", e => {
     if (hold) { const i = cellAt(bd, n, e); if (i == null || owner[i] < 0) cancelHold(); return; }
@@ -1021,9 +1081,10 @@ BUILD.wend = (b, done) => {
     if (hold) cancelHold();
     if (!down) return; down = false;
     const w = path.map(i => L[i]).join(""), k = words.indexOf(w);
-    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); H.save(); }
-    else if (path.length > 1) shake(bd);
-    path = []; draw();
+    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); path = []; H.save(); }
+    else if (path.length >= Math.max(...words.map(w => w.length))) { shake(bd); path = []; }   // too long to be anything: clear it
+    // otherwise keep the half-drawn word where it is, like Zip
+    draw();
     if (found.length === words.length && !fin) { fin = true; cur.textContent = ""; done(); }
   };
   bd.addEventListener("pointerup", end); bd.addEventListener("pointercancel", end);
