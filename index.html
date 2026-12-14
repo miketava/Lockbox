@@ -330,6 +330,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .sheet .win{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,88vw);margin:0;z-index:30;padding:22px 18px;box-shadow:0 0 0 100vmax #000a,0 12px 40px #000a}
 @keyframes winpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 .win h3{font-size:24px}
+.win .wreveal{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ffd76a;color:#1b2333;font:700 17px Fredoka,sans-serif}
 .win button{margin-top:10px;min-height:46px;padding:0 22px;border-radius:12px;background:#fff;color:#1a6b45;font:700 17px Fredoka,sans-serif}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -1048,7 +1049,8 @@ function solved(id) {
   const left = LOCKS.length - st.solved.length;
   const t = (st.times || {})[id] || 0, rem = LIMIT - totalMs();
   const h = (st.hints || {})[id] || 0;
-  w.innerHTML = `<h3>Lock ${st.solved.length}/${LOCKS.length} open</h3><div>Took ${fmt(t)}${h ? ` <small>(${h} hint${h > 1 ? "s" : ""}, +${fmt(h * PENALTY)})</small>` : ""}<br>${rem >= 0 ? fmt(rem) + " remaining" : "+" + fmt(-rem) + " over time"}</div><div style="display:none">${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
+  w.innerHTML = `<h3>Lock ${st.solved.length}/${LOCKS.length} open</h3><div>Took ${fmt(t)}${h ? ` <small>(${h} hint${h > 1 ? "s" : ""}, +${fmt(h * PENALTY)})</small>` : ""}<br>${rem >= 0 ? fmt(rem) + " remaining" : "+" + fmt(-rem) + " over time"}</div>${api.reveal ? '<p class="wreveal"></p>' : ""}<div style="display:none">${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
+  if (api.reveal) w.querySelector(".wreveal").textContent = api.reveal;
   w.querySelector("button").onclick = closeSheet;
   $("#sheet").appendChild(w);
 }
@@ -1593,7 +1595,7 @@ BUILD.pinpoint = (b, done) => {
   btn.onclick = () => {
     if (fin) return;
     const v = inp.value.trim(); if (!v) return;
-    if (rx.test(v)) { fin = true; shown = 5; draw(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
+    if (rx.test(v)) { fin = true; shown = 5; draw(); inp.blur(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
     wrong.unshift(v); inp.value = ""; shake(gi);
     if (shown < 5) shown++; else { stt.textContent = "Tap Hint if you're stuck."; stt.className = "status bad"; }
     draw();
@@ -1601,6 +1603,7 @@ BUILD.pinpoint = (b, done) => {
   inp.addEventListener("keydown", e => { if (e.key === "Enter") btn.click(); });
   draw();
   return {
+    reveal: P.pin.reveal,
     solve() { inp.value = P.pin.answer; btn.click(); },
     hint() {
       if (shown < 5) { shown++; draw(); flash(grid.children[shown - 1]); return; }
