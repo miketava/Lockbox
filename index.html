@@ -638,7 +638,7 @@ const snow = (() => {
 /* --- music: one puzzle track that sounds far away on the title/box screens and opens up inside a puzzle,
        plus a finale that plays once. Files: music/puzzles.mp3, music/finale.mp3 --- */
 const MUSIC = {puzzles: "music/puzzles.mp3", finale: "music/finale.mp3"};
-const FAR = {gain: .3, cutoff: 650}, NEAR = {gain: .6, cutoff: 18000};
+const FAR = {gain: .24, cutoff: 650}, NEAR = {gain: .6, cutoff: 18000};
 const tracks = {}; let curTrack = null, muted = false, musicOn = false, wired = false;
 try { muted = localStorage.getItem("lockbox-muted") === "1"; } catch (e) {}
 Object.entries(MUSIC).forEach(([k, src]) => { const a = new Audio(); a.src = src; a.preload = "auto"; a.loop = k !== "finale"; a.onerror = () => { a.dead = true; }; tracks[k] = a; });
