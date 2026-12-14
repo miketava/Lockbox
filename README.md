@@ -32,6 +32,10 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
 5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
 6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
 
+### Hard mode (the encore)
+
+The end card offers **Up for a challenge?** Hard mode has eight harder puzzles (a 9×9 Queens, a Tango with almost no starting pieces, a Sudoku with only 9 clues, sparser Zip, a bigger Wend, a new ladder, a new Pinpoint and a 4-digit Note). Every lock is open from the start with no codes needed, and the torn note returns with new hiding spots. It's still 10 minutes on the clock, and if time runs out she starts the challenge over. Opening the box reveals a gold star, confetti and a cheer, then: *Congratulations! Enjoy the Christmas stocking surprises next!* Hard mode has its own save slot, so it never touches the gift's progress.
+
 ### The clock
 
 There's a 10-minute limit across all puzzles. The clock only runs while a puzzle is open; time spent on the box screen or reading instructions doesn't count. Each puzzle's own time counts up in the centre of its header, and the time remaining sits underneath. In the last minute the music speeds up. Snow also piles up at the bottom of the screen as the clock runs down, and the snowfall turns into a blizzard for the last few locks. Finishing under the limit earns a bonus prize. Going over means a toll is due.
@@ -80,10 +84,11 @@ The lock list (`LOCKS`) sets each lock's number, code, art and position on the c
 
 ## Testing
 
-At the bottom of the box screen:
+Tap the **title three times quickly** to open the hidden debug menu:
 
 - **test mode:** every lock can be tapped to play it, and each puzzle gets a **Skip** button.
 - **fast clock (20×):** only shown in test mode; each second inside a puzzle counts as 20, to preview the snowdrift and the last-minute speed-up.
+- **skip to hard mode / back to the gift:** jump between the two modes.
 - **start over:** after a confirmation, puts every lock back on, resets the clock and scraps, and closes the box.
 
 Progress is saved in the browser's local storage. Before handing the phone over: turn test mode off, tap **start over**, and check the phone isn't on silent. iPhones mute web audio when the silent switch is on.

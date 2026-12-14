@@ -48,6 +48,16 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 <button id="bMute" aria-label="Music on or off">♪</button>
 <button id="bin" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/><path d="M15 12 h9 M15 16 h7" stroke="#8a6a1a" stroke-width="1.5"/></svg><b id="binN">0/5</b></button>
 <div id="toast"></div>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="dlg" id="chal"><div><h3>Hard mode</h3><p>Eight harder puzzles, all unlocked, no codes needed. Same ten minutes on the clock, and if it runs out you start over. The torn note is back too.</p><div class="row"><button class="btn alt" id="chNo">Not now</button><button class="btn" id="chYes">Let's go</button></div></div></div>
+<div class="dlg" id="timeUp"><div><h3>Time's up!</h3><p>The ice wins this round. Ready to take the hard mode from the top?</p><div class="row"><button class="btn alt" id="tuGift">Back to the gift</button><button class="btn" id="tuAgain">Try again</button></div></div></div>
+<div class="dlg" id="dbg"><div><h3>Debug</h3><div class="dbgcol">
+  <button class="btn alt" id="bTest">test mode</button>
+  <button class="btn alt" id="bFast">fast clock</button>
+  <button class="btn alt" id="bHardJump">skip to hard mode</button>
+  <button class="btn alt" id="bReset">start over</button>
+  <button class="btn" id="dbgClose">Close</button></div></div></div>
 <div id="lockIntro" role="dialog" aria-live="assertive"><div class="li-art"></div><p class="li-num"></p><h2 class="li-name"></h2><p class="li-sub">Found it! Let's crack it.</p><span class="li-tap">tap to start</span></div>
 <div id="rotate" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="8" width="24" height="44" rx="4" fill="none" stroke="#f2b632" stroke-width="3"/><circle cx="32" cy="46" r="2" fill="#f2b632"/><path d="M50 22a20 20 0 0 1 0 20" fill="none" stroke="#e6f5ff" stroke-width="3" stroke-linecap="round"/><path d="M46 40l4 3 3-4" fill="none" stroke="#e6f5ff" stroke-width="3" stroke-linecap="round"/></svg><b>Turn your phone upright</b><span>The lockbox only fits standing tall.</span></div>
 <div id="scanModal" role="dialog" aria-label="Scan a code">
@@ -60,8 +70,9 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </div>
 <main>
 <header>
-  <h1>The lockbox</h1>
-  <p>Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.</p>
+  <h1 id="hTitle">The lockbox</h1>
+  <span class="hardpill" id="hardPill">Hard mode</span>
+  <p id="hSub">Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.</p>
 </header>
 
 <style>
@@ -183,7 +194,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 #shTime b{color:var(--cardink)}#shTime .over{color:var(--red)}
 .verdict{margin:18px 0 0;padding:14px;border:2px dashed #c9c2b4;border-radius:14px}
 .verdict b{font:700 26px Fredoka,sans-serif;display:block}
-.verdict.win b{color:#1a8a55}.verdict.toll b{color:var(--red)}
+.verdict.vwin b{color:#1a8a55}.verdict.vtoll b{color:var(--red)}
 .verdict ul{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;font-size:14px;text-align:left}
 .verdict li{display:flex;justify-content:space-between}
 #testBar{display:none;position:fixed;top:0;left:0;right:0;z-index:10;padding:8px;background:var(--red);color:#fff;text-align:center;font:600 14px Fredoka,sans-serif}
@@ -202,7 +213,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
   <div class="interior">
     <div class="lidback"><span></span></div>
     <div class="rim"><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
-      <div class="velvet"><button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button></div>
+      <div class="velvet"><div id="trophy" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6l12.9 26.2 28.9 4.2-20.9 20.4 4.9 28.8L50 72 24.2 85.6l4.9-28.8L8.2 36.4l28.9-4.2z" fill="#f2b632" stroke="#a6740d" stroke-width="3" stroke-linejoin="round"/><path d="M50 18l8.6 17.4 19.2 2.8" fill="none" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg></div><button id="bStart" aria-label="Push to start"><i></i>ENGINE<br>START<small>STOP</small></button></div>
     </div>
   </div>
 </div>
@@ -265,10 +276,18 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
   <ol id="rSteps"></ol>
   <div class="verdict" id="rClock"></div>
   <p class="foot" id="rFoot"></p>
+  <button class="btn" id="bChallenge" style="margin-top:18px;width:100%">Up for a challenge?</button>
   <button class="btn alt" id="bAgain" style="margin-top:16px;background:#0000000d;color:#1b2333;box-shadow:none;width:100%">Start over</button>
 </section>
+<section class="reveal" id="hardReveal">
+  <h2>Congratulations!</h2>
+  <p class="big" id="hrTime"></p>
+  <p class="hrmsg">Enjoy the Christmas stocking surprises next!</p>
+  <div class="verdict vwin" id="hrList"></div>
+  <button class="btn" id="bBackGift" style="margin-top:18px;width:100%">Back to the gift</button>
+</section>
 
-<p style="text-align:center;margin-top:36px"><button id="bTest" style="background:none;color:#ffffff40;font-size:12px;padding:10px">test mode</button> <button id="bFast" style="display:none;background:none;color:#ffb4a8;font-size:12px;padding:10px">fast clock: off</button> <button id="bReset" style="background:none;color:#ffffff66;font-size:14px;padding:12px 16px">start over</button></p>
+
 </main>
 
 <style>
@@ -490,6 +509,23 @@ body.insheet #bin{display:none!important}
 .li-name{font-size:clamp(40px,12vw,58px);color:#fff}
 .li-sub{margin:0;color:var(--mute)}
 .li-tap{margin-top:18px;font-size:13px;color:#ffffff66}
+.hardpill{display:none;margin:6px auto 0;width:max-content;padding:3px 12px;border-radius:12px;background:var(--red);color:#fff;font:700 14px Fredoka,sans-serif;letter-spacing:.5px}
+body.hard .hardpill{display:block}
+#trophy{display:none;position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%) scale(0);transition:transform .8s 2.4s cubic-bezier(.3,1.6,.5,1);filter:drop-shadow(0 0 18px #ffd76a)}
+#trophy.on{display:block}
+.chest.opened #trophy.on{transform:translate(-50%,-50%) scale(1);animation:spinStar 6s 3.2s linear infinite}
+@keyframes spinStar{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#trophy svg{width:100%;height:100%}
+#hardReveal{position:relative;z-index:2}
+#hardReveal h2{color:#1a8a55}
+.hrmsg{font:700 20px/1.3 Fredoka,sans-serif;color:var(--red);margin:6px 0 0}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+.dlg{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;background:#000a;padding:20px}
+.dlg.on{display:flex}
+.dlg>div{background:var(--card);color:var(--cardink);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;animation:pop .3s}
+.dlg h3{font-size:26px;margin-bottom:8px}.dlg p{margin:0 0 16px;color:#4a5468}
+.dlg .row .btn.alt,.dbgcol .btn.alt{background:#0000000f;color:var(--cardink);box-shadow:none}
+.dbgcol{display:flex;flex-direction:column;gap:10px}
 #toast{position:fixed;left:50%;bottom:150px;z-index:96;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:10px 16px;border-radius:12px;background:#fff3a8;color:#2a2416;font:700 21px Caveat,cursive;box-shadow:0 6px 18px #0007;transition:all .35s;width:max-content;max-width:88vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .sheet .word.ok input,.sheet .word.ok input:disabled{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -532,7 +568,7 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 /* ======== EDIT THESE ======== */
 const CONFIG = {
   revealTitle: "Merry Christmas!",
-  revealLine: "A whole year of remote start for the Subaru.",
+  revealLine: "A whole year of remote start for Pepper.",
   revealSteps: ["Enjoy a toasty car coming to life."],
   revealFoot: "Handy for those early morning visits when (if) the snow and ice show up.\nThis year it's MySubaru. Next year, maybe something more custom and less app-dependent…",
   timeLimitMinutes: 10,
@@ -551,14 +587,20 @@ const LOCKS = [
   {id:"pinpoint", name:"Pinpoint",    code:"P9N3", art:"shield",  x:84, y:63, r:-11},
   {id:"wend",     name:"Wend",        code:"W6N8", art:"pill",    x:66, y:83, r:-6}
 ];
-const W_N = 6, W_GRID = "FALLOCW#RAAOOSCP#CN#TER#SOSETMFRSNTI", W_PATHS = [[24, 18, 12, 6, 0, 1, 2, 3], [13, 14, 8, 9, 15, 21, 22], [29, 35, 34, 28, 27, 33, 32], [17, 11, 5, 4, 10], [30, 31, 25, 26, 20]], W_WORDS = ["SNOWFALL", "SCRAPER", "MITTENS", "COCOA", "FROST"];
-const P = {"queens": {"regions": [[0, 0, 0, 1, 1, 1, 1], [2, 2, 2, 3, 3, 3, 1], [2, 2, 3, 3, 3, 3, 1], [4, 2, 3, 3, 3, 3, 3], [4, 3, 3, 3, 6, 5, 3], [3, 3, 3, 3, 6, 5, 5], [3, 3, 3, 6, 6, 6, 6]], "solution": [2, 6, 1, 4, 0, 5, 3]}, "sudoku": {"puzzle": [3, 0, 1, 0, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 0, 1, 3, 6, 0, 0, 2, 5, 0], "solution": [3, 2, 1, 4, 6, 5, 4, 5, 6, 3, 2, 1, 1, 3, 2, 5, 4, 6, 5, 6, 4, 1, 3, 2, 2, 4, 5, 6, 1, 3, 6, 1, 3, 2, 5, 4]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0], "cons": [[7, 13, "="], [14, 20, "="], [26, 32, "="], [27, 28, "x"]], "solution": [2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 1]}, "zip": {"nums": {"23": 1, "34": 2, "3": 3, "19": 4, "25": 5, "14": 6, "22": 7, "27": 8}, "path": [23, 29, 35, 34, 33, 32, 31, 30, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 17, 16, 10, 9, 8, 7, 13, 19, 25, 26, 20, 14, 15, 21, 22, 28, 27]}, "lock": {"answer": "230", "clues": [["461", [0, 0]], ["726", [0, 1]], ["301", [0, 2]], ["791", [0, 0]], ["082", [0, 2]]]}};
+const P_NORMAL = {"queens": {"regions": [[0, 0, 0, 1, 1, 1, 1], [2, 2, 2, 3, 3, 3, 1], [2, 2, 3, 3, 3, 3, 1], [4, 2, 3, 3, 3, 3, 3], [4, 3, 3, 3, 6, 5, 3], [3, 3, 3, 3, 6, 5, 5], [3, 3, 3, 6, 6, 6, 6]], "solution": [2, 6, 1, 4, 0, 5, 3], "scrapRow": 3}, "sudoku": {"puzzle": [3, 0, 1, 0, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 0, 1, 3, 6, 0, 0, 2, 5, 0], "solution": [3, 2, 1, 4, 6, 5, 4, 5, 6, 3, 2, 1, 1, 3, 2, 5, 4, 6, 5, 6, 4, 1, 3, 2, 2, 4, 5, 6, 1, 3, 6, 1, 3, 2, 5, 4]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0], "cons": [[7, 13, "="], [14, 20, "="], [26, 32, "="], [27, 28, "x"]], "solution": [2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 1]}, "zip": {"nums": {"23": 1, "34": 2, "3": 3, "19": 4, "25": 5, "14": 6, "22": 7, "27": 8}, "path": [23, 29, 35, 34, 33, 32, 31, 30, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 17, 16, 10, 9, 8, 7, 13, 19, 25, 26, 20, 14, 15, 21, 22, 28, 27], "scrapNum": 7}, "lock": {"answer": "230", "clues": [["461", [0, 0]], ["726", [0, 1]], ["301", [0, 2]], ["791", [0, 0]], ["082", [0, 2]]]}, "wend": {"n": 6, "grid": "FALLOCW#RAAOOSCP#CN#TER#SOSETMFRSNTI", "paths": [[24, 18, 12, 6, 0, 1, 2, 3], [13, 14, 8, 9, 15, 21, 22], [29, 35, 34, 28, 27, 33, 32], [17, 11, 5, 4, 10], [30, 31, 25, 26, 20]], "words": ["SNOWFALL", "SCRAPER", "MITTENS", "COCOA", "FROST"], "scrapWord": "SCRAPER"}, "climb": {"mid": [{"w": "WART", "c": "A toad is said to give you one"}, {"w": "CARD", "c": "There's one tucked into every gift under the tree"}, {"w": "WARD", "c": "A wing of a hospital"}, {"w": "CORD", "c": "It plugs the block heater in on frosty nights"}, {"w": "CART", "c": "You push one through the grocery store"}], "order": ["CORD", "CARD", "CART", "WART", "WARD"], "top": "COLD", "bot": "WARM", "banner": "Top and bottom: two ways to describe a colour palette, or a weather front.", "scrapWord": "WARD"}, "pin": {"words": ["Engine", "Rumour", "Fire", "Argument", "Day"], "match": "start", "answer": "Things you start", "reveal": "Things you start! (Funny that\u2026)", "hints": ["Think of a verb. What do you do to every one of these?", "It's a five-letter verb starting with S.", "Things you ___ \u2026 rhymes with \u201cheart\u201d."]}, "scrapHints": {"zip": "A scrap is hiding in Zip. Connect the path correctly as far as the 7.", "sudoku": "A scrap is tucked into Mini Sudoku's top-right box.", "queens": "One of the Santa hats in Queens is sitting on a scrap.", "climb": "A scrap is folded into Crossclimb's hospital word.", "wend": "A scrap is buried in Wend. Find the thing that clears a frosty windshield."}};
+const P_HARD = {"queens": {"regions": [[1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0, 2], [1, 1, 1, 1, 0, 0, 2, 2, 2], [1, 4, 2, 2, 2, 2, 2, 2, 3], [4, 4, 4, 4, 4, 4, 2, 3, 3], [5, 4, 4, 4, 4, 4, 4, 4, 3], [7, 7, 7, 4, 6, 4, 4, 4, 3], [7, 7, 8, 8, 4, 4, 4, 4, 3], [8, 8, 8, 8, 8, 4, 4, 4, 3]], "solution": [7, 2, 6, 8, 5, 0, 4, 1, 3], "scrapRow": 4}, "sudoku": {"puzzle": [4, 0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 2, 0, 5, 0, 4, 0, 3, 0, 0, 0, 0], "solution": [4, 1, 3, 2, 6, 5, 2, 5, 6, 1, 4, 3, 1, 4, 2, 3, 5, 6, 3, 6, 5, 4, 2, 1, 6, 2, 1, 5, 3, 4, 5, 3, 4, 6, 1, 2]}, "lock": {"answer": "1307", "clues": [["2603", [1, 1]], ["9273", [0, 2]], ["1295", [1, 0]], ["8426", [0, 0]], ["2819", [0, 1]]]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "cons": [[8, 9, "="], [15, 16, "="], [12, 18, "x"], [34, 35, "="], [17, 23, "="], [13, 14, "="]], "solution": [2, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 2, 1, 1, 1, 2, 1, 2, 2]}, "zip": {"n": 6, "nums": {"11": 3, "15": 5, "16": 7, "19": 4, "23": 6, "29": 2, "30": 1}, "path": [30, 31, 32, 33, 34, 35, 29, 28, 27, 26, 25, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 10, 9, 8, 7, 13, 19, 20, 14, 15, 21, 22, 23, 17, 16], "scrapNum": 4}, "wend": {"grid": "MISCALS#GTLRO#NO#EE#TGGETOBO#WONGO#WPLAGELONSICIC", "words": ["MISTLETOE", "TOBOGGAN", "SNOWPLOW", "ICICLE", "EGGNOG", "CAROLS"], "paths": [[0, 1, 2, 9, 10, 17, 24, 25, 18], [20, 27, 26, 33, 32, 39, 38, 31], [44, 43, 42, 35, 36, 37, 30, 29], [45, 46, 47, 48, 41, 40], [23, 22, 21, 14, 15, 8], [3, 4, 11, 12, 5, 6]], "n": 7, "scrapWord": "ICICLE"}, "climb": {"mid": [{"w": "MALE", "c": "Like Santa, but not Mrs. Claus"}, {"w": "HALL", "c": "Deck the ___s with boughs of holly"}, {"w": "MALT", "c": "Malted milk balls start with it; so does Scotch"}, {"w": "BALL", "c": "A glass one hangs from every branch"}, {"w": "HALE", "c": "Hearty and healthy, like a well-fed Santa"}], "order": ["BALL", "HALL", "HALE", "MALE", "MALT"], "top": "BELL", "bot": "MELT", "banner": "Top and bottom: one jingles on a sleigh, the other is what a snowman does in March.", "scrapWord": "HALL"}, "pin": {"words": ["Odd", "Eye", "Meat", "Foot", "Snow"], "match": "ball", "answer": "___ ball", "reveal": "Oddball, eyeball, meatball, football, snowball. It's all ___ ball!", "hints": ["Every one of these fits in front of the same word.", "Something you can throw, kick, or serve with spaghetti.", "Add a round four-letter word after each one."]}, "scrapHints": {"zip": "A scrap is hiding in Zip. Connect the path correctly as far as the 4.", "sudoku": "A scrap is tucked into Mini Sudoku's top-right box.", "queens": "One of the Santa hats in Queens is sitting on a scrap.", "climb": "A scrap is folded into Crossclimb's 'Deck the ___s' word.", "wend": "A scrap is buried in Wend. Find what hangs from frosty eaves."}};
+let P = P_NORMAL;
 /* ============================ */
 
 const $ = s => document.querySelector(s);
-const KEY = "lockbox-v1";
+// two save slots: the gift itself, and the hard-mode challenge that comes after it
+let mode = "normal";
+try { if (localStorage.getItem("lockbox-mode") === "hard") mode = "hard"; } catch (e) {}
+let KEY = mode === "hard" ? "lockbox-hard-v1" : "lockbox-v1";
+P = mode === "hard" ? P_HARD : P_NORMAL;
 let st = {found:[], solved:[]};
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.found) st = s; } catch(e) {}
+if (mode === "hard") st.found = LOCKS.map(l => l.id);      // hard mode: every lock is open, no codes
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e) {} };
 
 const SHK = (x1, x2, top, w, col) => `<path class="shk" d="M${x1} 40 V${top + (x2 - x1) / 2} a${(x2 - x1) / 2} ${(x2 - x1) / 2} 0 0 1 ${x2 - x1} 0 V40" fill="none" stroke="${col || '#c3c7ce'}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -587,8 +629,9 @@ function drawLocks(keep) {
   $("#bOpen").classList.toggle("on", n === T && !st.opened);
   $("#testBar").classList.toggle("on", !!st.test);
   $("#bFast").style.display = st.test ? "" : "none"; $("#bFast").textContent = "fast clock (20×): " + (st.fast ? "on" : "off");
+  $("#bTest").textContent = "test mode: " + (st.test ? "on" : "off");
   drawClock(); drawIce(keep); snow.update(); drawBin();
-  $("#scan").style.display = n === T ? "none" : "";
+  $("#scan").style.display = n === T || mode === "hard" ? "none" : "";
   $("#bTest").textContent = st.test ? "turn off test mode" : "test mode";
   if (st.opened) openLid(false);
 }
@@ -872,6 +915,7 @@ function drawClock() {
   dr.style.setProperty("--drift", st.started ? "0px" : Math.round(innerHeight * .2 * frac * (frac > 1 ? 1.15 : 1)) + "px");
   const c = $("#clock");
   c.style.display = done ? "none" : "";
+  if (mode === "hard" && left <= 0 && !done && !st.timeUp) { st.timeUp = true; save(); if (cur) closeSheet(); $("#timeUp").classList.add("on"); }
   const hurry = left <= 60000 && !done && !st.started;
   c.className = "clock" + (left < 0 ? " over" : hurry ? " hurry" : "");
   // last minute: the music speeds up 30%, same pitch
@@ -1074,8 +1118,8 @@ const BUILD = {};
 /* QUEENS */
 BUILD.queens = (b, done) => {
   rules(b, "Place one Santa hat in every row, every column and every colour region. Hats can't touch each other, not even diagonally. Tap once for ✕, twice for a hat. Drag your finger to ✕ several squares.");
-  const n = 7, reg = P.queens.regions, sol = P.queens.solution;
-  const cols = ["#f4a6a0","#ffd28a","#bfe3a5","#a7d3f5","#d3b8f0","#f7b9da","#c9c3b4"];
+  const reg = P.queens.regions, n = reg.length, sol = P.queens.solution;
+  const cols = ["#f4a6a0","#ffd28a","#bfe3a5","#a7d3f5","#d3b8f0","#f7b9da","#c9c3b4","#9fe0d6","#f2c3a0","#c8d38a","#b9c7f2"];
   const g = Array(n*n).fill(0);
   const bd = el("div", "board q"); bd.style.gridTemplateColumns = bd.style.gridTemplateRows = `repeat(${n},minmax(0,1fr))`;
   const cells = [];
@@ -1128,7 +1172,7 @@ BUILD.queens = (b, done) => {
       if (ra === rc || ca === cc || reg[ra][ca] === reg[rc][cc] || (Math.abs(ra-rc) <= 1 && Math.abs(ca-cc) <= 1)) { bad.add(a); bad.add(c); }
     }
     cells.forEach((ce, i) => { ce.innerHTML = g[i] === 2 ? HAT : g[i] === 1 ? '<span class="x">✕</span>' : ""; ce.classList.toggle("bad", bad.has(i)); });
-    const sq = 3 * n + sol[3];
+    const sq = P.queens.scrapRow * n + sol[P.queens.scrapRow];
     if (g[sq] === 2 && !bad.has(sq)) earnScrap("queens", cells[sq]);
     if (!fin && qs.length === n && !bad.size) { fin = true; stt.textContent = ""; done(); }
   }
@@ -1214,7 +1258,7 @@ BUILD.tango = (b, done) => {
 /* ZIP */
 BUILD.zip = (b, done) => {
   rules(b, "Draw one continuous path that starts at 1, passes through the numbers in order and fills every square. Drag your finger, or tap square by square. Slide back to undo.");
-  const n = 6, nums = {}; Object.entries(P.zip.nums).forEach(([k, v]) => nums[+k] = v);
+  const n = P.zip.n || 6, NN = n * n, nums = {}; Object.entries(P.zip.nums).forEach(([k, v]) => nums[+k] = v);
   const sol = P.zip.path;
   const K = Math.max(...Object.values(nums)), start = +Object.keys(nums).find(k => nums[k] === 1);
   let path = [];
@@ -1268,10 +1312,10 @@ BUILD.zip = (b, done) => {
       arrows.appendChild(g);
     });
     cells.forEach((ce, i) => ce.style.background = path.includes(i) ? "#fff3cf" : "");
-    stt.textContent = path.length ? `${path.length} / 36 squares` : ""; stt.className = "status";
-    const c7 = +Object.keys(nums).find(k => nums[k] === 7), i7 = sol.indexOf(c7);
+    stt.textContent = path.length ? `${path.length} / ${NN} squares` : ""; stt.className = "status";
+    const c7 = +Object.keys(nums).find(k => nums[k] === P.zip.scrapNum), i7 = sol.indexOf(c7);
     if (path.length > i7 && path.slice(0, i7 + 1).every((p, k) => p === sol[k])) earnScrap("zip", cells[c7]);
-    if (!fin && path.length === 36 && nums[path[35]] === K) { fin = true; stt.textContent = ""; done(); }
+    if (!fin && path.length === NN && nums[path[NN - 1]] === K) { fin = true; stt.textContent = ""; done(); }
   }
   draw();
   return {
@@ -1279,7 +1323,7 @@ BUILD.zip = (b, done) => {
     undo: () => H.undo(),
     hint() {
       let k = 0; while (k < path.length && path[k] === sol[k]) k++;
-      path = sol.slice(0, Math.min(36, Math.max(k, 1) + 3));
+      path = sol.slice(0, Math.min(NN, Math.max(k, 1) + 3));
       flash(cells[path[path.length - 1]]); draw(); H.save();
     }
   };
@@ -1412,14 +1456,7 @@ function letterBoxes(len, locked) {
 /* CROSSCLIMB */
 BUILD.climb = (b, done) => {
   rules(b, "Fill in the five middle words from their clues. They start out of order, and you can drag them around with ≡ while you work. Get all five right and they snap into a ladder where each word changes one letter. Then the top and bottom unlock.");
-  const MID = [
-    {w:"WART", c:"A toad is said to give you one"},
-    {w:"CARD", c:"There's one tucked into every gift under the tree"},
-    {w:"WARD", c:"A wing of a hospital"},
-    {w:"CORD", c:"It plugs the block heater in on frosty nights"},
-    {w:"CART", c:"You push one through the grocery store"}
-  ];
-  const ORDER = ["CORD", "CARD", "CART", "WART", "WARD"];
+  const MID = P.climb.mid, ORDER = P.climb.order;
   const mk = (word, clue, locked) => {
     const r = el("div", "rung" + (locked ? " lockrung" : ""));
     const i = letterBoxes(4, locked);
@@ -1429,7 +1466,7 @@ BUILD.climb = (b, done) => {
     if (!locked) r.appendChild(el("div", "grip", "≡"));
     r.dataset.w = word; return {r, i, w: word};
   };
-  const top = mk("COLD", "🔒 Top rung", true), bot = mk("WARM", "🔒 Bottom rung", true);
+  const top = mk(P.climb.top, "🔒 Top rung", true), bot = mk(P.climb.bot, "🔒 Bottom rung", true);
   const rows = MID.map(m => mk(m.w, m.c, false));
   const lad = el("div", "ladder"), mid = el("div", "mid");
   const endBanner = el("div", "endclue"); b.appendChild(endBanner);
@@ -1468,7 +1505,7 @@ BUILD.climb = (b, done) => {
           top.i.disabled = bot.i.disabled = false;
           top.r.querySelector(".clue").textContent = "Top rung";
           bot.r.querySelector(".clue").textContent = "Bottom rung";
-          endBanner.textContent = "Top and bottom: two ways to describe a colour palette, or a weather front.";
+          endBanner.textContent = P.climb.banner;
           endBanner.classList.add("on");
           top.r.classList.add("live"); bot.r.classList.add("live");
           info.textContent = "Now the top and bottom rungs."; info.className = "status";
@@ -1500,7 +1537,7 @@ BUILD.climb = (b, done) => {
   }));
   [top, ...rows, bot].forEach(x => x.i.addEventListener("input", () => {
     x.i.value = x.i.value.toUpperCase().replace(/[^A-Z]/g, "");
-    if (byWord("WARD").i.value === "WARD") earnScrap("climb", byWord("WARD").r);
+    const sw = P.climb.scrapWord; if (byWord(sw).i.value === sw) earnScrap("climb", byWord(sw).r);
     clearDash(); H.save(); evaluate();
   }));
   // drag the ≡ handle to reorder, any time before the ladder is solved
@@ -1539,7 +1576,7 @@ BUILD.climb = (b, done) => {
 /* PINPOINT */
 BUILD.pinpoint = (b, done) => {
   rules(b, "Five words share a category. Guess it in as few clues as possible. Every wrong guess reveals another word.");
-  const words = ["Engine", "Rumour", "Fire", "Argument", "Day"];
+  const words = P.pin.words, rx = new RegExp(P.pin.match, "i");
   let shown = 1, hints = 0; const wrong = [];
   const grid = el("div", "pp"); b.appendChild(grid);
   const gi = el("div", "ginput", '<input placeholder="Your guess" autocomplete="off"><button>Guess</button>'); b.appendChild(gi);
@@ -1554,7 +1591,7 @@ BUILD.pinpoint = (b, done) => {
   btn.onclick = () => {
     if (fin) return;
     const v = inp.value.trim(); if (!v) return;
-    if (/start/i.test(v)) { fin = true; shown = 5; draw(); stt.textContent = "Things you start! (Funny that…)"; stt.className = "status"; done(); return; }
+    if (rx.test(v)) { fin = true; shown = 5; draw(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
     wrong.unshift(v); inp.value = ""; shake(gi);
     if (shown < 5) shown++; else { stt.textContent = "Tap Hint if you're stuck."; stt.className = "status bad"; }
     draw();
@@ -1562,10 +1599,10 @@ BUILD.pinpoint = (b, done) => {
   inp.addEventListener("keydown", e => { if (e.key === "Enter") btn.click(); });
   draw();
   return {
-    solve() { inp.value = "Things you start"; btn.click(); },
+    solve() { inp.value = P.pin.answer; btn.click(); },
     hint() {
       if (shown < 5) { shown++; draw(); flash(grid.children[shown - 1]); return; }
-      const h = ["Think of a verb. What do you do to every one of these?", "It's a five-letter verb starting with S.", "Things you ___ … rhymes with “heart”."];
+      const h = P.pin.hints;
       stt.textContent = "Hint: " + h[Math.min(hints++, h.length - 1)]; stt.className = "status";
     }
   };
@@ -1574,9 +1611,10 @@ BUILD.pinpoint = (b, done) => {
 /* ESCAPE NOTE: torn into five scraps that are hidden in other puzzles */
 BUILD.escape = (b, done) => {
   rules(b, "An old escape-room trick: a note with clues to a 3-digit combination. Someone tore it up and hid the scraps inside the other puzzles. Collect them, drag them around to piece the note together, then crack the lock.");
+  const W_ = ["", "One", "Two", "Three", "Four"];
   const fbTxt = ([r, w]) => r + w === 0 ? "Nothing is correct." :
-    (r ? (r === 1 ? "One number is correct and well placed." : r + " numbers are correct and well placed.") : "") +
-    (w ? (w === 1 ? "One number is correct but in the wrong place." : "Two numbers are correct but both in the wrong places.") : "");
+    (r ? `${W_[r]} number${r > 1 ? "s are" : " is"} correct and well placed. ` : "") +
+    (w ? `${W_[w]} number${w > 1 ? "s are" : " is"} correct but in the wrong place${w > 1 ? "s" : ""}.` : "");
   const ans = P.lock.answer, clues = P.lock.clues;
   const board = el("div", "notebd"); b.appendChild(board);
   const empty = el("div", "noteempty"); board.appendChild(empty);
@@ -1671,7 +1709,7 @@ BUILD.escape = (b, done) => {
   }
   layout();
   const row = el("div", "lockrow"); b.appendChild(row);
-  const d = [0, 0, 0];
+  const d = [...ans].map(() => 0);
   const dials = el("div", "dials"); row.appendChild(dials);
   const disp = d.map((_, k) => {
     const w = el("div", "dial"); const up = el("button", "", "▲"), dn = el("button", "", "▼"), v = el("div", "", "0");
@@ -1691,7 +1729,7 @@ BUILD.escape = (b, done) => {
     refresh: layout,
     hint() {
       const missing = SCRAPS.filter(k => !(st.scraps || []).includes(k));
-      if (missing.length) { stt.textContent = "Hint: " + SCRAP_HINT[missing[0]]; stt.className = "status"; return; }
+      if (missing.length) { stt.textContent = "Hint: " + P.scrapHints[missing[0]]; stt.className = "status"; return; }
       const k = d.findIndex((v, i) => String(v) !== ans[i]); if (k < 0) return;
       d[k] = +ans[k]; disp[k].textContent = d[k]; disp[k].classList.add("set"); flash(disp[k]);
       stt.textContent = `Digit ${k + 1} is ${ans[k]}.`; stt.className = "status";
@@ -1701,8 +1739,8 @@ BUILD.escape = (b, done) => {
 
 /* WEND */
 BUILD.wend = (b, done) => {
-  rules(b, W_WORDS.length + " words wind through the grid, and every letter belongs to exactly one of them. Drag through neighbouring letters (no diagonals, no crossing the dark squares) to spell a word. If you let go mid-word, the letters stay: press the last one to keep going, or slide back to erase. Press and hold a found word to release it. Theme: winter mornings.");
-  const n = W_N, L = W_GRID.split(""), words = W_WORDS;
+  rules(b, P.wend.words.length + " words wind through the grid, and every letter belongs to exactly one of them. Drag through neighbouring letters (no diagonals, no crossing the dark squares) to spell a word. If you let go mid-word, the letters stay: press the last one to keep going, or slide back to erase. Press and hold a found word to release it. Theme: winter mornings.");
+  const n = P.wend.n, L = P.wend.grid.split(""), words = P.wend.words, W_PATHS = P.wend.paths;
   const owner = Array(n * n).fill(-1); let path = [], found = [];
   const shown = words.map(() => 0);
   const hues = ["#f5a524", "#3a6fd8", "#3fbf7f", "#d6342c", "#7b4fd6"];
@@ -1760,7 +1798,7 @@ BUILD.wend = (b, done) => {
     if (hold) cancelHold();
     if (!down) return; down = false;
     const w = path.map(i => L[i]).join(""), k = words.indexOf(w);
-    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); if (w === "SCRAPER") earnScrap("wend", cells[path[0]]); path = []; H.save(); }
+    if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); if (w === P.wend.scrapWord) earnScrap("wend", cells[path[0]]); path = []; H.save(); }
     else if (path.length >= Math.max(...words.map(w => w.length))) { shake(bd); path = []; }   // too long to be anything: clear it
     // otherwise keep the half-drawn word where it is, like Zip
     draw();
@@ -1791,9 +1829,43 @@ function openLid(anim) {
   ch.classList.add("opened");
   $("#bOpen").classList.remove("on");
   if (anim) { creak(); setTimeout(() => ch.scrollIntoView({behavior: "smooth", block: "center"}), 900); }
+  if (mode === "hard") {
+    $("#bStart").style.display = "none"; $("#trophy").classList.add("on");
+    if (anim) setTimeout(celebrate, 3300); else showHardCard(false);
+    return;
+  }
   if (st.started) { $("#bStart").style.display = "none"; showReveal(false); }
   else setTimeout(() => $("#bStart").classList.add("ready"), anim ? 3100 : 0);
 }
+function showHardCard(anim) {
+  const tot = totalMs(), c = $("#hardReveal");
+  $("#hrTime").textContent = `You beat hard mode in ${fmt(tot)}.`;
+  const l = $("#hrList"); l.innerHTML = `<b>The hard locks</b><ul>${LOCKS.map(() => "<li><span></span><span></span></li>").join("")}</ul>`;
+  [...l.querySelectorAll("li")].forEach((li, k) => { li.children[0].textContent = LOCKS[k].name; li.children[1].textContent = fmt((st.times || {})[LOCKS[k].id] || 0); });
+  c.classList.add("on"); if (anim) setTimeout(() => c.scrollIntoView({behavior: "smooth", block: "start"}), 400);
+}
+function cheer() {
+  const ac = actx(); if (!ac) return; const t = ac.currentTime + .02;
+  [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => blip(f, k === 6 ? .9 : .22, k % 2 ? "triangle" : "sine", .1, k * .11));
+  for (let i = 0; i < 3; i++) hiss(1.4, 1200 + i * 500, 2600, .05, .2 + i * .15);     // a rush of applause
+  buzz([30, 60, 30, 60, 80]);
+}
+function confetti() {
+  const cv = $("#confetti"), cx = cv.getContext("2d"), d = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  const cols = ["#f2b632", "#d6342c", "#3fbf7f", "#3a6fd8", "#ffffff", "#f7b9da"];
+  const bits = Array.from({length: 160}, () => ({x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12,
+    r: 4 + Math.random() * 6, a: Math.random() * 6.28, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)]}));
+  const t0 = performance.now();
+  const step = now => {
+    const k = (now - t0) / 4200; cx.clearRect(0, 0, innerWidth, innerHeight);
+    bits.forEach(b => { b.vy += .32; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.a += b.va;
+      cx.save(); cx.translate(b.x, b.y); cx.rotate(b.a); cx.globalAlpha = Math.max(0, 1 - k * k); cx.fillStyle = b.c; cx.fillRect(-b.r / 2, -b.r / 4, b.r, b.r / 2); cx.restore(); });
+    if (k < 1) requestAnimationFrame(step); else cx.clearRect(0, 0, innerWidth, innerHeight);
+  };
+  requestAnimationFrame(step);
+}
+function celebrate() { st.cheered = true; save(); cheer(); confetti(); setTimeout(() => { confetti(); }, 700); setTimeout(() => showHardCard(true), 1300); }
 // a wooden hinge creak as the lid swings open
 function creak() {
   const ac = actx(); if (!ac) return; const t = ac.currentTime + .05;
@@ -1876,7 +1948,7 @@ function showReveal(anim) {
   [...$("#rSteps").children].forEach((li, k) => li.textContent = CONFIG.revealSteps[k]);
   $("#rFoot").textContent = CONFIG.revealFoot;
   const tot = totalMs(), win = tot <= LIMIT, v = $("#rClock");
-  v.className = "verdict " + (win ? "win" : "toll");
+  v.className = "verdict " + (win ? "vwin" : "vtoll");
   v.innerHTML = `<b>${win ? "Beat the clock!" : "Time's up!"}</b><div class="vt"></div><div class="vp"></div><ul>${LOCKS.map(() => "<li><span></span><span></span></li>").join("")}</ul>`;
   v.querySelector(".vt").textContent = `Finished in ${fmt(tot)} of ${CONFIG.timeLimitMinutes}:00.`;
   v.querySelector(".vp").textContent = win ? CONFIG.beatClock : CONFIG.tollDue;
@@ -1887,22 +1959,51 @@ function showReveal(anim) {
 
 /* --- reset (tap 3 times) and test mode --- */
 /* --- start over (with an in-page confirm, no rapid tapping needed) --- */
-function resetAll() {
-  st = {found:[], solved:[], test: st.test}; save();
-  $("#chest").classList.remove("opened", "thaw", "instant"); $("#stage").classList.remove("rumble", "hazing"); $("#reveal").classList.remove("on"); $("#heat").classList.remove("on");
-  music("title");
+// put the box back to its closed, frozen look (used by start over and when switching modes)
+function clearBox() {
+  $("#chest").classList.remove("opened", "thaw", "instant"); $("#stage").classList.remove("rumble", "hazing");
+  ["#reveal", "#hardReveal", "#heat"].forEach(q => $(q).classList.remove("on"));
+  ["#confirm", "#chal", "#timeUp", "#dbg"].forEach(q => $(q).classList.remove("on"));
+  $("#drift").classList.remove("melt"); $("#trophy").classList.remove("on");
   const bs = $("#bStart"); bs.style.display = ""; bs.style.opacity = ""; bs.style.transition = ""; bs.className = "";
-  $("#confirm").classList.remove("on");
-  drawLocks(); say("Fresh start. All locks are back on.", "good");
-  window.scrollTo({top: 0, behavior: "smooth"});
 }
+function modeText() {
+  document.body.classList.toggle("hard", mode === "hard");
+  $("#hSub").textContent = mode === "hard" ? "Eight harder puzzles, no codes needed. Ten minutes. If the clock runs out, you start over." : "Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.";
+  $("#bHardJump").textContent = mode === "hard" ? "back to the gift (normal mode)" : "skip to hard mode";
+}
+function setMode(m, fresh) {
+  if (cur) closeSheet();
+  const keep = {test: st.test, fast: st.fast};
+  mode = m; KEY = m === "hard" ? "lockbox-hard-v1" : "lockbox-v1"; P = m === "hard" ? P_HARD : P_NORMAL;
+  try { localStorage.setItem("lockbox-mode", m); } catch (e) {}
+  let ns = null; if (!fresh) try { ns = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  st = ns && ns.found ? ns : {found: [], solved: []};
+  if (m === "hard") { st.found = LOCKS.map(l => l.id); if (st.timeUp) st = {found: LOCKS.map(l => l.id), solved: []}; }
+  Object.assign(st, keep); save();
+  clearBox(); modeText(); drawLocks(); drawClock(); music("title");
+  window.scrollTo({top: 0});
+}
+function resetAll() { setMode(mode, true); say(mode === "hard" ? "Hard mode, from the top." : "Fresh start. All locks are back on.", "good"); }
+$("#bChallenge").onclick = () => $("#chal").classList.add("on");
+$("#chNo").onclick = () => $("#chal").classList.remove("on");
+$("#chYes").onclick = () => setMode("hard");
+$("#bBackGift").onclick = () => setMode("normal");
+$("#tuAgain").onclick = () => setMode("hard", true);
+$("#tuGift").onclick = () => setMode("normal");
+// hidden debug menu: three quick taps on the title
+{ let taps = 0, tt = 0;
+  $("#hTitle").addEventListener("click", () => { taps = Date.now() - tt < 600 ? taps + 1 : 1; tt = Date.now(); if (taps >= 3) { taps = 0; $("#dbg").classList.add("on"); } });
+}
+$("#dbgClose").onclick = () => $("#dbg").classList.remove("on");
+$("#bHardJump").onclick = () => setMode(mode === "hard" ? "normal" : "hard");
 const askReset = () => { $("#confirm").classList.add("on"); };
 $("#bReset").onclick = askReset;
 $("#bAgain").onclick = askReset;
 $("#cNo").onclick = () => $("#confirm").classList.remove("on");
 $("#cYes").onclick = resetAll;
 $("#bFast").onclick = () => { st.fast = !st.fast; save(); drawLocks(); toast(st.fast ? "Fast clock on: puzzles burn 20 s per second" : "Fast clock off"); };
-$("#bTest").onclick = () => { st.test = !st.test; save(); drawLocks(); window.scrollTo({top:0, behavior:"smooth"}); };
+$("#bTest").onclick = () => { st.test = !st.test; save(); drawLocks(); };
 
 /* codes arriving in the link, e.g. page#lockbox-q7k4 */
 function fromHash() { const h = location.hash.slice(1); if (h && /lockbox/i.test(h)) { tryCode(h); history.replaceState(null, "", location.pathname + location.search); } }
@@ -1976,7 +2077,8 @@ window.addEventListener("hashchange", fromHash);
   paint();
 })();
 
-sizeChest(); drawLocks(); fromHash();
+modeText(); sizeChest(); drawLocks(); fromHash();
+if (mode === "hard" && st.timeUp) $("#timeUp").classList.add("on");
 }
 </script>
 </body>
