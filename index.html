@@ -164,8 +164,8 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .lk.hidden svg{filter:grayscale(.75) brightness(.7) drop-shadow(0 4px 0 #0006)}
 .lk.hidden .tag{background:#555c69;color:#cfd4dc}
 .lk.found .tag{background:var(--gold)}
-.lk.found svg{animation:wig 2.6s ease-in-out infinite}
-@keyframes wig{0%,84%,100%{transform:rotate(0)}89%{transform:rotate(-9deg)}94%{transform:rotate(7deg)}}
+.lk.found.wig svg{animation:wig .45s ease-in-out}
+@keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(7deg)}}
 .lk.drop .shk{transform:translateY(-14px) rotate(-28deg)}
 .lk.drop{z-index:50;animation:drop 1.6s .5s cubic-bezier(.5,0,.9,.6) forwards;pointer-events:none}
 @keyframes drop{70%{opacity:1}to{transform:translate(-50%,900%) rotate(calc(var(--r) + 110deg));opacity:0}}
@@ -2027,6 +2027,16 @@ $("#bFast").onclick = () => { st.fast = !st.fast; save(); drawLocks(); toast(st.
 $("#bTest").onclick = () => { st.test = !st.test; save(); drawLocks(); };
 
 /* codes arriving in the link, e.g. page#lockbox-q7k4 */
+// every 1.5 to 3 seconds, one random lock that's ready to open gives a little wiggle
+(function wiggle() {
+  const ls = [...document.querySelectorAll(".lk.found")];
+  if (ls.length && !document.hidden) {
+    const l = ls[Math.floor(Math.random() * ls.length)];
+    l.classList.remove("wig"); void l.offsetWidth; l.classList.add("wig");
+    setTimeout(() => l.classList.remove("wig"), 500);
+  }
+  setTimeout(wiggle, 1500 + Math.random() * 1500);
+})();
 function fromHash() { const h = location.hash.slice(1); if (h && /lockbox/i.test(h)) { tryCode(h); history.replaceState(null, "", location.pathname + location.search); } }
 window.addEventListener("hashchange", fromHash);
 
