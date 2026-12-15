@@ -320,7 +320,6 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .rules{margin:0 0 14px;color:#4a5468;font-size:15px}
 .board{position:relative;display:grid;width:100%;aspect-ratio:1;border:3px solid var(--cardink);border-radius:10px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#fff}
 .cell{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;line-height:1;border:1px solid #00000022;font:700 clamp(18px,6vw,26px) Fredoka,sans-serif;background:#fff;color:var(--cardink);padding:0}
-.ctrls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .cbtn{flex:1;min-height:46px;border-radius:12px;background:#0000000f;color:var(--cardink);font:600 16px Fredoka,sans-serif}
 .status{min-height:1.6em;margin-top:12px;font-weight:800;text-align:center}
 .status.bad{color:var(--red)}
@@ -399,7 +398,6 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .w .cell.hinted{box-shadow:inset 0 0 0 3px #f2b632}
 .w .cell.holding{animation:holdp .6s linear forwards}
 @keyframes holdp{to{box-shadow:inset 0 0 0 5px #d6342c;opacity:.6}}
-.wlist span{padding:6px 12px;border-radius:10px;background:#e8e3d9;color:#8a8f9a;font:700 16px Fredoka,sans-serif;letter-spacing:2px}
 /* combo lock */
 .note{background:#fff8d6;border-radius:4px;padding:16px 16px 12px;box-shadow:0 3px 8px #0002;transform:rotate(-1deg);font:600 15.5px/1.45 Nunito,sans-serif;margin-bottom:22px}
 .note p{margin:0 0 8px}
@@ -547,7 +545,6 @@ body.hard .hardpill{display:block}
 .sheet .guesses{color:var(--mute)}
 .sheet .ginput input{border-color:#0b1d3a}.sheet .ginput button{background:var(--gold);color:#2a1a00}
 .sheet .dial button{background:#ffffff17;color:var(--ink)}.sheet .dial div{background:#06122a;border:2px solid #ffffff22}
-.sheet .ctrls .cbtn[style]{background:var(--gold)!important;color:#2a1a00!important}
 .sheet .wrow b{background:#ffffff1a;color:var(--ink)}
 
 body.insheet main{visibility:hidden}
@@ -1022,13 +1019,6 @@ const SFX = {
 
 /* --- the note's scraps: earned in other puzzles, collected in the tray --- */
 const SCRAPS = ["zip", "sudoku", "queens", "climb", "wend"];
-const SCRAP_HINT = {
-  zip: "A scrap is hiding in Zip. Connect the path correctly as far as the 7.",
-  sudoku: "A scrap is tucked into Mini Sudoku's top-right box.",
-  queens: "One of the crowns in Queens is sitting on a scrap.",
-  climb: "A scrap is folded into Crossclimb's hospital word.",
-  wend: "A scrap is buried in Wend. Find the thing that clears a frosty windshield."
-};
 function eureka() {
   const ac = actx(); if (!ac) return; const t = ac.currentTime + .02;
   [784, 988, 1175, 1568].forEach((f, k) => {
