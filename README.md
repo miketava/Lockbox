@@ -14,7 +14,7 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
 
 1. **Code 0** is scanned with the phone's normal camera and opens the page.
 2. **The title screen** is frosted over. Wipe the frost away with a finger, then tap **Tap to start**.
-3. **Codes 2–8** are scanned inside the game with the **Scan a code** button, which opens a full-screen scanner. They can be found in any order. Each one unlocks a puzzle. **The Note** (lock 1, in the middle of the box) needs no code and is open from the start:
+3. **Codes 1–8** are scanned inside the game with the **Scan a code** button, which opens a full-screen scanner. They can be found in any order. Each one unlocks a puzzle, including **The Note** (lock 1, the ribbon's knot in the middle of the gift):
 
    | # | Puzzle | Style |
    |---|--------|-------|
@@ -27,14 +27,14 @@ The whole game is one self-contained `index.html` with plain HTML, CSS and JavaS
    | 7 | Pinpoint | Guess the category |
    | 8 | Wend | Find the words that fill the grid |
 
-4. **The Note** can be opened at any time but not solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray (bottom of the box screen, or beside the timer inside a puzzle). Back in The Note, new scraps arrive crumpled; a few taps smooth each one out, and they can be dragged into place.
+4. **The Note** opens once code 1 is scanned, but can't be solved first. It has been torn into five scraps hidden inside other puzzles. Each scrap is earned by reaching a milestone in one of those puzzles. Scraps fly into a tray (bottom of the box screen, or beside the timer inside a puzzle). Back in The Note, new scraps arrive crumpled; a few taps smooth each one out, and they can be dragged into place.
    After a successful scan, a full-screen card shows which lock was found before its puzzle opens.
 5. **Each solved lock** drops off the box and its ice melts. The snow gets heavier as more locks come off.
 6. **With every lock off,** the lid opens and the view swoops down into the box to reveal an **ENGINE START** button. Pressing it plays the engine, a heat-wave shimmer clears the last of the frost, and the reveal card appears.
 
 ### Hard mode (the encore)
 
-The end card offers **Up for a challenge?** Hard mode has eight harder puzzles (a 9×9 Queens, a Tango with almost no starting pieces, a Sudoku with only 9 clues, sparser Zip, a bigger Wend, a new ladder, a new Pinpoint and a 4-digit Note). Every lock is open from the start with no codes needed, and the torn note returns with new hiding spots. She gets 20 minutes on the clock (set by `hardTimeLimitMinutes` in CONFIG), and if time runs out she starts the challenge over. Opening the box reveals a gold star, confetti and a cheer, then: *Congratulations! Enjoy the Christmas stocking surprises next!* Hard mode has its own save slot, so it never touches the gift's progress.
+The end card offers **Up for a challenge?** Hard mode has eight harder puzzles (a 9×9 Queens, a Tango with almost no starting pieces, a Sudoku with only 9 clues, sparser Zip, a bigger Wend, a new ladder, a new Pinpoint and a 4-digit Note). Every lock is open from the start with no codes needed, and the torn note returns with new hiding spots. She gets 20 minutes on the clock (set by `hardTimeLimitMinutes` in CONFIG), and if time runs out she starts the challenge over. Opening the gift reveals a Christmas stocking, confetti and a cheer, then: *Congratulations! Enjoy the Christmas stocking surprises next!* Hard mode has its own save slot, so it never touches the gift's progress.
 
 ### The clock
 
