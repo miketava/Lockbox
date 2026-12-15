@@ -676,12 +676,12 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 .gsw.fall{opacity:1;animation:gfall .8s cubic-bezier(.5,0,.8,.4) forwards}
 @keyframes gfall{to{transform:translateY(60px) rotate(14deg);opacity:0}}
 .gsw.off{opacity:0;transition:opacity .25s}
-.bb{opacity:0;transform-box:fill-box;transform-origin:50% 0}
-.bb.on{opacity:1;animation:bbin .5s cubic-bezier(.3,1.6,.5,1)}
+.gbb{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+.gbb.on{opacity:1;animation:bbin .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes bbin{from{transform:translateY(-8px) scale(.3)}}
-.bb.drop{animation:bbdrop .7s cubic-bezier(.5,0,1,.5) forwards}
+.gbb.drop{animation:bbdrop .7s cubic-bezier(.5,0,1,.5) forwards}
 @keyframes bbdrop{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(70px) rotate(70deg) scale(.6)}}
-.gsv.dull .sw{stroke:#7d8698}.gsv.dull .hi{opacity:0}.gsv.dull .bb circle:nth-of-type(1){filter:saturate(.25) brightness(.7)}
+.gsv.dull .sw{stroke:#7d8698}.gsv.dull .hi{opacity:0}.gsv.dull .gbb circle:nth-of-type(1){filter:saturate(.25) brightness(.7)}
 .gsv.shine .hi{animation-duration:.7s;stroke:#fff}.gsv.shine .sw{filter:drop-shadow(0 0 3px #ffd76a)}
 .gstar path{fill:#33405c;stroke:#8fa3c8;stroke-width:1.3;stroke-linejoin:round;transition:fill .3s}
 .gstar.on path{fill:#ffd76a;stroke:#fff6c8;filter:drop-shadow(0 0 6px #ffd76a);animation:gstarpop .7s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:50% 50%}
@@ -1496,9 +1496,9 @@ function garland(box, rowsFn) {
   function item(key) {
     if (!items.has(key)) {
       const g = document.createElementNS(NS, "g"), c = cols[n++ % cols.length];
-      g.innerHTML = `<g class="gsw"><path class="sw" pathLength="1"/><path class="hi"/></g><g class="bbp"><g class="bb"><path d="M-1.6-6.6h3.2v2.4h-3.2z" fill="#d9c27a"/><circle r="5" fill="${c}"/><circle cx="-1.7" cy="-1.7" r="1.5" fill="#fff9"/></g></g>`;
+      g.innerHTML = `<g class="gsw"><path class="sw" pathLength="1"/><path class="hi"/></g><g class="bbp"><g class="gbb"><path d="M-1.6-6.6h3.2v2.4h-3.2z" fill="#d9c27a"/><circle r="5" fill="${c}"/><circle cx="-1.7" cy="-1.7" r="1.5" fill="#fff9"/></g></g>`;
       sv.insertBefore(g, star);
-      items.set(key, {sw: g.querySelector(".gsw"), paths: g.querySelectorAll(".gsw path"), bp: g.querySelector(".bbp"), bb: g.querySelector(".bb"), s: {swag: false, bauble: false}});
+      items.set(key, {sw: g.querySelector(".gsw"), paths: g.querySelectorAll(".gsw path"), bp: g.querySelector(".bbp"), bb: g.querySelector(".gbb"), s: {swag: false, bauble: false}});
     }
     return items.get(key);
   }
