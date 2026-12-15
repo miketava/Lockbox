@@ -227,7 +227,13 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
     </div>
   </div>
 </div>
-<button class="btn" id="bOpen">Open the box</button></div>
+<button id="bOpen" aria-label="Flick the latch to open the box"><span class="staple"></span><svg class="hasp" viewBox="0 0 60 96" aria-hidden="true">
+  <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#b8860b"/><stop offset=".45" stop-color="#ffe08a"/><stop offset=".6" stop-color="#f2b632"/><stop offset="1" stop-color="#9a6b08"/></linearGradient></defs>
+  <path d="M14 8h32v52c0 12-6 22-16 30C20 82 14 72 14 60z" fill="url(#hg)" stroke="#6d4a05" stroke-width="2"/>
+  <rect x="24" y="52" width="12" height="20" rx="5" fill="#3a2706"/>
+  <circle cx="20" cy="22" r="2.2" fill="#8a6206"/><circle cx="40" cy="22" r="2.2" fill="#8a6206"/>
+  <rect x="6" y="0" width="48" height="13" rx="6.5" fill="url(#hg)" stroke="#6d4a05" stroke-width="2"/><path d="M10 6.5h40" stroke="#6d4a05" stroke-width="1.2" opacity=".6"/>
+</svg><span class="flickhint">Flick it open</span></button></div>
 <p class="count" id="count"></p>
 <div id="heat"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="haze" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence id="hzT" type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="4"/><feDisplacementMap id="hzD" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -271,8 +277,18 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 @keyframes drivein{0%{transform:translateX(118%)}82%{transform:translateX(-2.5%) rotate(-.6deg)}92%{transform:translateX(.6%) rotate(.3deg)}100%{transform:translateX(0)}}
 .reveal .foot{margin-top:16px;color:#5a6478;font-style:italic}
 .stage{position:relative}
-#bOpen{display:none;position:absolute;left:50%;top:58%;z-index:20;width:min(76%,300px);min-height:64px;font-size:22px;transform:translate(-50%,-50%);box-shadow:0 5px 0 var(--gold2),0 0 0 6px #f2b63233,0 10px 30px #000a}
-#bOpen.on{display:block;animation:openPulse 1.4s ease-in-out infinite}
+#bOpen{display:none;position:absolute;left:50%;top:40%;z-index:20;width:min(17%,74px);padding:0;background:none;border:0;transform:translate(-50%,-14%);touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent;perspective:300px}
+#bOpen.on{display:block}
+#bOpen .hasp{display:block;width:100%;transform-origin:50% 7%;filter:drop-shadow(0 4px 4px #0009);animation:haspNudge 2.4s ease-in-out infinite}
+#bOpen .staple{position:absolute;left:50%;top:58%;width:28%;height:20%;transform:translateX(-50%);border:4px solid #c89412;border-bottom:0;border-radius:40% 40% 0 0;opacity:0;transition:opacity .2s}
+#bOpen.flicked .staple{opacity:1}
+#bOpen.flicked .hasp{animation:haspFlip .45s cubic-bezier(.3,1.4,.6,1) forwards}
+#bOpen .flickhint{position:absolute;left:50%;top:104%;transform:translateX(-50%);white-space:nowrap;font:700 15px Fredoka,sans-serif;color:var(--gold);text-shadow:0 2px 6px #000c;animation:hintBob 1.2s ease-in-out infinite}
+#bOpen .flickhint::before{content:"↑ ";}
+#bOpen.flicked .flickhint{opacity:0;transition:opacity .2s}
+@keyframes haspNudge{0%,70%,100%{transform:none}78%{transform:rotateX(-28deg)}86%{transform:rotateX(4deg)}92%{transform:rotateX(-10deg)}}
+@keyframes haspFlip{0%{transform:none}100%{transform:rotateX(-165deg) translateY(-4px)}}
+@keyframes hintBob{50%{transform:translate(-50%,-4px)}}
 @keyframes openPulse{50%{transform:translate(-50%,-50%) scale(1.06);box-shadow:0 5px 0 var(--gold2),0 0 0 12px #f2b63222,0 10px 30px #000a}}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .carpic{margin:-6px -8px 4px;border-radius:14px;overflow:hidden}
@@ -598,6 +614,41 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 @keyframes screw{0%{transform:none}10%{transform:scaleX(-1)}20%{transform:translateY(.5px) scaleX(1)}30%{transform:translateY(1px) scaleX(-1)}40%{transform:translateY(1.6px)}47%,53%{transform:translateY(3px);opacity:0}62%{transform:translateY(1.6px) scaleX(-1);opacity:1}72%{transform:translateY(1px) scaleX(1)}82%{transform:translateY(.5px) scaleX(-1)}92%,100%{transform:none}}
 .lsv.twinkle .lb.on .halo{animation:ltw 1.2s ease-in-out infinite}
 .lsv.twinkle .lb.alt .halo{animation-delay:-.6s}
+/* tinsel garland + star (Crossclimb, Pinpoint) */
+.gbox{position:relative}
+.gsv{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4}
+.gsw{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+.gsw.on{opacity:1}.gsw.on .sw{animation:gdraw .55s ease-out}
+.gsw.on .hi{animation:gsp 2.4s linear infinite,hiIn .6s both}
+@keyframes hiIn{0%,75%{opacity:0}}
+.gsw .sw{fill:none;stroke:#e0b43a;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1}
+.gsw .hi{fill:none;stroke:#fff6c8;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1.5 5;animation:gsp 2.4s linear infinite}
+@keyframes gdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes gsp{to{stroke-dashoffset:-26}}
+.gsw.fall{opacity:1;animation:gfall .8s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes gfall{to{transform:translateY(60px) rotate(14deg);opacity:0}}
+.gsw.off{opacity:0;transition:opacity .25s}
+.bb{opacity:0;transform-box:fill-box;transform-origin:50% 0}
+.bb.on{opacity:1;animation:bbin .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bbin{from{transform:translateY(-8px) scale(.3)}}
+.bb.drop{animation:bbdrop .7s cubic-bezier(.5,0,1,.5) forwards}
+@keyframes bbdrop{0%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(70px) rotate(70deg) scale(.6)}}
+.gsv.dull .sw{stroke:#7d8698}.gsv.dull .hi{opacity:0}.gsv.dull .bb circle:nth-of-type(1){filter:saturate(.25) brightness(.7)}
+.gsv.shine .hi{animation-duration:.7s;stroke:#fff}.gsv.shine .sw{filter:drop-shadow(0 0 3px #ffd76a)}
+.gstar path{fill:#33405c;stroke:#8fa3c8;stroke-width:1.3;stroke-linejoin:round;transition:fill .3s}
+.gstar.on path{fill:#ffd76a;stroke:#fff6c8;filter:drop-shadow(0 0 6px #ffd76a);animation:gstarpop .7s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:50% 50%}
+@keyframes gstarpop{0%{transform:scale(.4) rotate(-40deg)}100%{transform:none}}
+.sheet .gbox.ladder{padding-top:22px}.sheet .gbox .rung{margin:5px 0}
+.sheet .ppwrap.gbox{margin-top:22px}.sheet .ppwrap .pp{gap:12px}
+/* The Note, wrapped like a present */
+.giftwrap{position:absolute;inset:0;pointer-events:none;z-index:6}
+.giftwrap i{position:absolute;background:linear-gradient(90deg,#b8261f,#e8463d 40%,#ff8a80 50%,#e8463d 60%,#b8261f);box-shadow:0 2px 6px #0006}
+.gwh{left:0;right:0;top:calc(50% - 14px);height:28px;transform-origin:0 50%;animation:gwx .45s ease-out both;background:linear-gradient(#b8261f,#e8463d 40%,#ff8a80 50%,#e8463d 60%,#b8261f)!important}
+.gwv{top:0;bottom:0;left:calc(50% - 14px);width:28px;transform-origin:50% 0;animation:gwy .45s .3s ease-out both}
+@keyframes gwx{from{transform:scaleX(0)}}@keyframes gwy{from{transform:scaleY(0)}}
+.gwbow{position:absolute;left:50%;top:50%;width:min(46%,190px);transform:translate(-50%,-55%);filter:drop-shadow(0 4px 6px #0008);animation:gwbow .6s .7s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes gwbow{from{transform:translate(-50%,-55%) scale(0) rotate(-25deg)}}
+
 .lsv.dance .lb.on .halo,.lsv.dance .lb.on .gl{animation:ldance .32s steps(1) infinite}
 .lsv.dance .lb.alt .halo,.lsv.dance .lb.alt .gl{animation-delay:-.16s}
 @keyframes ldance{50%{opacity:.18}}
@@ -704,6 +755,7 @@ function drawLocks(keep) {
   const T = LOCKS.length;
   $("#count").innerHTML = n === T ? "<b>Every lock is off!</b>" : `<b>${n}</b> of ${T} locks off` + (st.found.length - n > 0 && !st.test ? ` · ${st.found.length - n} puzzle${st.found.length - n === 1 ? "" : "s"} waiting` : "");
   $("#bOpen").classList.toggle("on", n === T && !st.opened);
+  if (n === T && !st.opened) { placeLatch(); latchDone = false; $("#bOpen").classList.remove("flicked"); }
   $("#testBar").classList.toggle("on", !!st.test);
   $("#bFast").style.display = st.test ? "" : "none"; $("#bFast").textContent = "fast clock (20×): " + (st.fast ? "on" : "off");
   $("#bTest").textContent = "test mode: " + (st.test ? "on" : "off");
@@ -1143,8 +1195,8 @@ function solved(id) {
   w.innerHTML = `<h3>Lock ${st.solved.length}/${LOCKS.length} open</h3><div>Took ${fmt(t)}${h ? ` <small>(${h} hint${h > 1 ? "s" : ""}, +${fmt(h * PENALTY)})</small>` : ""}<br>${rem >= 0 ? fmt(rem) + " remaining" : "+" + fmt(-rem) + " over time"}</div>${api.reveal ? '<p class="wreveal"></p>' : ""}<div style="display:none">${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
   if (api.reveal) w.querySelector(".wreveal").textContent = api.reveal;
   w.querySelector("button").onclick = closeSheet;
-  const hasLights = !!$("#shBody .lsv");
-  celebrateSolve(w, hasLights ? 1450 : 150);
+  const hasLights = !!$("#shBody .lsv"), hasDress = !!$("#shBody .gsv, #shBody .giftwrap");
+  celebrateSolve(w, hasLights ? 1450 : hasDress ? 1200 : 150);
 }
 /* puzzle solved: lights dance, snow bursts off the board, then a sleigh tows the result card into view */
 let celebT = [];
@@ -1201,7 +1253,7 @@ function sleighIn(w) {
     if (T > 1250) rope.classList.add("slip");
     if (T < 2300 && document.body.contains(sl)) requestAnimationFrame(tick);
   })();
-  setTimeout(() => { sl.remove(); rope.remove(); w.classList.remove("towed"); }, 2300);
+  setTimeout(() => { sl.remove(); rope.remove(); w.classList.add("landed"); }, 2300);   // the card keeps its resting pose (removing the class would replay the pop-in)
 }
 /* toolbar: undo, hint (10 s cooldown), reset this puzzle */
 function tools() {
@@ -1323,6 +1375,72 @@ function stringLights(bd) {
       later(() => { sv.classList.remove("dance"); sv.classList.add("twinkle"); }, N * 18 + 1250);  // …then settle into a twinkle
     }
   };
+}
+
+/* --- tinsel garland for the word-stack puzzles (Crossclimb, Pinpoint): dresses the rows like a Christmas tree --- */
+function garland(box, rowsFn) {
+  const NS = "http://www.w3.org/2000/svg", cols = ["#e53935", "#3a7bd5", "#c9ced6", "#2e9e5b", "#f2b632"];
+  box.classList.add("gbox");
+  const sv = document.createElementNS(NS, "svg"); sv.setAttribute("class", "gsv");
+  sv.innerHTML = `<g class="gstar"><path d="M0-13 3.8-4.2 13.3-4 5.8 1.8 8.4 11 0 5.6-8.4 11-5.8 1.8-13.3-4-3.8-4.2Z"/></g>`;
+  box.appendChild(sv);
+  const star = sv.querySelector(".gstar"), items = new Map(); let n = 0;
+  function item(key) {
+    if (!items.has(key)) {
+      const g = document.createElementNS(NS, "g"), c = cols[n++ % cols.length];
+      g.innerHTML = `<g class="gsw"><path class="sw" pathLength="1"/><path class="hi"/></g><g class="bbp"><g class="bb"><path d="M-1.6-6.6h3.2v2.4h-3.2z" fill="#d9c27a"/><circle r="5" fill="${c}"/><circle cx="-1.7" cy="-1.7" r="1.5" fill="#fff9"/></g></g>`;
+      sv.insertBefore(g, star);
+      items.set(key, {sw: g.querySelector(".gsw"), paths: g.querySelectorAll(".gsw path"), bp: g.querySelector(".bbp"), bb: g.querySelector(".bb"), s: {swag: false, bauble: false}});
+    }
+    return items.get(key);
+  }
+  (function layout() {
+    if (!box.isConnected) return;
+    const R = box.getBoundingClientRect(), rows = rowsFn();
+    sv.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`);
+    rows.forEach(([row, key], k) => {
+      const it = item(key), r = row.getBoundingClientRect();
+      const x0 = r.left - R.left + 10, x1 = r.right - R.left - 10, y = r.bottom - R.top - 2, sag = 7;
+      const d = k % 2 ? `M${x1},${y} Q${(x0 + x1) / 2},${y + sag * 2} ${x0},${y}` : `M${x0},${y} Q${(x0 + x1) / 2},${y + sag * 2} ${x1},${y}`;
+      it.paths.forEach(p => p.setAttribute("d", d));
+      it.bp.setAttribute("transform", `translate(${((x0 + x1) / 2).toFixed(1)} ${(y + sag + 5).toFixed(1)})`);
+    });
+    if (rows.length) { const r = rows[0][0].getBoundingClientRect(); star.setAttribute("transform", `translate(${(r.left + r.width / 2 - R.left).toFixed(1)} ${(r.top - R.top - 12).toFixed(1)})`); }
+    requestAnimationFrame(layout);
+  })();
+  const restart = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+  return {
+    // rows: [{key, swag, bauble, bad}] — a swag lost to a mistake falls off; a lost bauble drops and shatters
+    update(list) {
+      let dropped = false, draped = false;
+      list.forEach(({key, swag, bauble, bad}) => {
+        const it = item(key), was = it.s;
+        if (swag && !was.swag) { it.sw.classList.remove("fall", "off"); restart(it.sw, "on"); draped = true; }
+        if (!swag && was.swag) { it.sw.classList.remove("on"); if (bad) { restart(it.sw, "fall"); dropped = true; } else it.sw.classList.add("off"); }
+        if (bauble && !was.bauble) { it.bb.classList.remove("drop"); restart(it.bb, "on"); }
+        if (!bauble && was.bauble) { it.bb.classList.remove("on"); restart(it.bb, "drop"); dropped = true; }
+        it.s = {swag, bauble};
+      });
+      sv.classList.toggle("dull", list.some(x => x.bad));
+      try {
+        if (dropped) { hiss(.12, 5000, 2500, .05); [3520, 2960, 4186, 2637].forEach((f, k) => blip(f, .07, "triangle", .035, .35 + k * .04)); buzz([15, 40, 25]); }
+        else if (draped) { hiss(.18, 1800, 5200, .03); blip(1760, .18, "sine", .03, .1); }
+      } catch (e) {}
+    },
+    win() {
+      star.classList.add("on"); sv.classList.add("shine"); sv.classList.remove("dull");
+      try { [1047, 1319, 1568, 2093].forEach((f, k) => blip(f, .3, "sine", .05, k * .08)); } catch (e) {}
+    }
+  };
+}
+/* --- The Note gets wrapped like a present when it's cracked --- */
+function giftWrap(box) {
+  const g = el("div", "giftwrap", `<i class="gwh"></i><i class="gwv"></i><svg class="gwbow" viewBox="0 0 100 70" aria-hidden="true">
+    <path d="M50 36C38 12 8 6 10 30c2 16 26 12 40 6z" fill="#d6342c" stroke="#8e1b16" stroke-width="2"/><path d="M50 36C62 12 92 6 90 30c-2 16-26 12-40 6z" fill="#d6342c" stroke="#8e1b16" stroke-width="2"/>
+    <path d="M47 38 34 66l9-3 4 6 6-30zM53 38l13 28-9-3-4 6-6-30z" fill="#b8261f"/><circle cx="50" cy="36" r="8" fill="#e8463d" stroke="#8e1b16" stroke-width="2"/>
+    <path d="M22 26q8-8 20 4M78 26q-8-8-20 4" stroke="#ff8a80" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`);
+  box.appendChild(g);
+  try { hiss(.35, 2500, 900, .05); [784, 988, 1175, 1568].forEach((f, k) => blip(f, .25, "sine", .045, .45 + k * .07)); } catch (e) {}
 }
 
 const BUILD = {};
@@ -1695,6 +1813,10 @@ BUILD.climb = (b, done) => {
   const endBanner = el("div", "endclue"); b.appendChild(endBanner);
   rows.forEach(x => mid.appendChild(x.r));
   lad.append(top.r, mid, bot.r); b.appendChild(lad);
+  const all = () => [top, ...[...mid.children].map(r => rows.find(y => y.r === r)), bot];
+  const GL = garland(lad, () => all().map(x => [x.r, x.w]));
+  const gsync = () => { if (!fin) GL.update(all().map(x => ({key: x.w, swag: x.i.value.length === 4 && !x.i.classList.contains("dash"), bauble: x.i.value.length === 4 && !x.i.classList.contains("dash"), bad: x.i.classList.contains("dash")}))); };
+  lad.addEventListener("input", () => setTimeout(gsync));
   const info = el("p", "status", ""); b.appendChild(info);
   const endClue = el("p", "rules", ""); endClue.style.marginTop = "6px"; b.appendChild(endClue);
   let phase = "mid", fin = false;
@@ -1706,7 +1828,7 @@ BUILD.climb = (b, done) => {
       else { top.i.value = s.top; bot.i.value = s.bot; }
       clearDash();
     });
-  const clearDash = () => { [top, ...rows, bot].forEach(x => x.i.classList.remove("dash")); info.textContent = ""; info.className = "status"; };
+  const clearDash = () => { [top, ...rows, bot].forEach(x => x.i.classList.remove("dash")); info.textContent = ""; info.className = "status"; setTimeout(gsync); };
   function snapToLadder() {
     const els = ORDER.map(w => byWord(w).r), first = els.map(e => e.getBoundingClientRect().top);
     els.forEach(e => mid.appendChild(e));
@@ -1716,7 +1838,8 @@ BUILD.climb = (b, done) => {
       requestAnimationFrame(() => requestAnimationFrame(() => { e.style.transition = "transform .7s cubic-bezier(.3,1.3,.5,1)"; e.style.transform = ""; }));
     });
   }
-  function evaluate() {
+  function evaluate() { evaluate0(); setTimeout(gsync); }
+  function evaluate0() {
     if (phase === "mid") {
       if (rows.some(x => x.i.value.length < 4)) return;
       if (rows.every(x => x.i.value === x.w)) {
@@ -1744,7 +1867,7 @@ BUILD.climb = (b, done) => {
       if (top.i.value.length < 4 || bot.i.value.length < 4) return;
       if (top.i.value === top.w && bot.i.value === bot.w) {
         phase = "done"; fin = true; [top, bot].forEach(x => { x.i.classList.add("ok"); x.i.disabled = true; });
-        info.textContent = ""; done();
+        info.textContent = ""; GL.update(all().map(x => ({key: x.w, swag: true, bauble: true}))); GL.win(); done();
       } else {
         const wrong = [top, bot].filter(x => x.i.value !== x.w);
         wrong.forEach(x => { x.i.classList.add("dash"); shake(x.r); });
@@ -1801,20 +1924,22 @@ BUILD.pinpoint = (b, done) => {
   rules(b, "Five words share a category. Guess it in as few clues as possible. Every wrong guess reveals another word.");
   const words = P.pin.words, rx = new RegExp(P.pin.match, "i");
   let shown = 1, hints = 0; const wrong = [];
-  const grid = el("div", "pp"); b.appendChild(grid);
+  const grid = el("div", "pp"), gwrap = el("div", "ppwrap"); gwrap.appendChild(grid); b.appendChild(gwrap);
   const gi = el("div", "ginput", '<input placeholder="Your guess" autocomplete="off"><button>Guess</button>'); b.appendChild(gi);
   const inp = gi.querySelector("input"), btn = gi.querySelector("button");
   const ul = el("ul", "guesses"); b.appendChild(ul);
   const stt = status(b); let fin = false;
+  const GL = garland(gwrap, () => [...grid.children].map((d, k) => [d, k]));
   function draw() {
     grid.innerHTML = words.map((w, i) => `<div class="${i < shown ? "on" : ""}">${i < shown ? w : "?"}</div>`).join("");
+    if (!fin) GL.update(words.map((w, k) => ({key: k, swag: true, bauble: k < 5 - Math.min(5, wrong.length)})));
     ul.innerHTML = wrong.map(() => "<li></li>").join("");
     [...ul.children].forEach((li, k) => li.textContent = wrong[k]);
   }
   btn.onclick = () => {
     if (fin) return;
     const v = inp.value.trim(); if (!v) return;
-    if (rx.test(v)) { fin = true; shown = 5; draw(); inp.blur(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
+    if (rx.test(v)) { fin = true; shown = 5; draw(); GL.win(); inp.blur(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
     wrong.unshift(v); inp.value = ""; shake(gi);
     if (shown < 5) shown++; else { stt.textContent = "Tap Hint if you're stuck."; stt.className = "status bad"; }
     draw();
@@ -1945,7 +2070,7 @@ BUILD.escape = (b, done) => {
   const stt = status(b); let fin = false;
   tr.onclick = () => {
     if (fin) return;
-    if (d.join("") === ans) { fin = true; stt.textContent = ""; done(); }
+    if (d.join("") === ans) { fin = true; stt.textContent = ""; giftWrap(board); done(); }
     else { shake(dials); stt.textContent = "The shackle doesn't budge."; stt.className = "status bad"; }
   };
   return {
@@ -2107,7 +2232,21 @@ function creak() {
   amg.connect(g.gain); o.connect(bp); bp.connect(g); g.connect(ac.destination);
   o.start(t); am.start(t); o.stop(t + 1.05); am.stop(t + 1.05);
 }
-$("#bOpen").onclick = () => { actx(); wire(); musicOn = true; st.opened = true; save(); openLid(true); music("finale"); };
+// the latch sits on the seam between lid and body; flick it up (or tap it) to open the box
+function placeLatch() { const c = $("#chest"); $("#bOpen").style.top = (c.offsetTop + c.offsetHeight * .36) + "px"; }
+addEventListener("resize", placeLatch);
+var latchY = null, latchDone = false;   // var: the box render touches these before this line runs
+const flickOpen = () => {
+  if (latchDone || st.opened) return; latchDone = true;
+  actx(); wire(); musicOn = true;
+  $("#bOpen").classList.add("flicked");
+  try { blip(180, .08, "square", .09, 0, 90); hiss(.06, 3000, 1200, .06); blip(1400, .05, "triangle", .05, .12); buzz([25, 30, 60]); } catch (e) {}
+  setTimeout(() => { st.opened = true; save(); openLid(true); music("finale"); }, 420);
+};
+$("#bOpen").addEventListener("pointerdown", e => { e.preventDefault(); latchY = e.clientY; try { $("#bOpen").setPointerCapture(e.pointerId); } catch (x) {} });
+$("#bOpen").addEventListener("pointermove", e => { if (latchY != null && latchY - e.clientY > 14) { latchY = null; flickOpen(); } });
+$("#bOpen").addEventListener("pointerup", () => { if (latchY != null) { latchY = null; flickOpen(); } });
+$("#bOpen").addEventListener("touchmove", e => e.preventDefault(), {passive: false});
 
 function engineSound() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return 0;
