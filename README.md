@@ -85,7 +85,7 @@ The lock list (`LOCKS`) sets each lock's number, code, art and position on the c
 
 ## Testing
 
-Tap the **title three times quickly** to open the hidden debug menu:
+Tap the **faint snowflake in the top-left corner three times quickly** to open the hidden debug menu:
 
 - **test mode:** every lock can be tapped to play it, and each puzzle gets a **Skip** button.
 - **fast clock (20×):** only shown in test mode; each second inside a puzzle counts as 20, to preview the snowdrift and the last-minute speed-up.
