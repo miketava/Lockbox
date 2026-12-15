@@ -114,9 +114,10 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 /* a chain per lock, wrapped across the gift */
 #chains{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:5}
 .front #chains{transform:translateZ(2.5px)}
-.chain .c1{fill:none;stroke:#5e646e;stroke-width:3;stroke-linecap:round;stroke-dasharray:3.4 2.3}
-.chain .c2{fill:none;stroke:#d5d9df;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:3.4 2.3}
-.chain .c3{fill:none;stroke:#8a909a;stroke-width:1.1;stroke-dasharray:0 4 1.7 0}
+.chain .lf{fill:none;stroke:#4f555e;stroke-width:.95}
+.chain .lfh{fill:none;stroke:#d5d9df;stroke-width:.38;stroke-dasharray:2.2 1.2}
+.chain .le{stroke:#4f555e;stroke-width:1.25;stroke-linecap:round}
+.chain .leh{stroke:#c9ced6;stroke-width:.45;stroke-linecap:round}
 .chain{filter:drop-shadow(0 1.2px 1px #0008)}
 .chain.gone{display:none}
 .chain.fall .half{animation:chainPart 1.05s cubic-bezier(.45,0,.8,.5) forwards}
@@ -840,13 +841,23 @@ function drawChains(keep) {
       const a = CHAIN_ANGLE[l.id] * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), rr = l.r * Math.PI / 180, off = 9;
       const cx = l.x + off * Math.sin(rr), cy = l.y * .92 - off * Math.cos(rr);
       // run the line through the lock until it leaves the gift (plus a little wrap past the edge)
-      const hit = sgn => { let t = 1e9; const X0 = -3, X1 = 103, Y0 = -2, Y1 = 94;
+      const hit = sgn => { let t = 1e9; const X0 = -1, X1 = 101, Y0 = -1, Y1 = 93;
         if (dx) t = Math.min(t, ((sgn * dx > 0 ? X1 : X0) - cx) / (sgn * dx));
         if (dy) t = Math.min(t, ((sgn * dy > 0 ? Y1 : Y0) - cy) / (sgn * dy));
         return [cx + sgn * dx * t, cy + sgn * dy * t]; };
       // two halves meeting at the shackle: when the lock comes off they part and slide away along the chain's own line
-      const half = sgn => { const [x, y] = hit(sgn), d = `M${cx.toFixed(1)} ${cy.toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`;
-        return `<g class="half" style="--tx:${(sgn * dx * 60).toFixed(1)}px;--ty:${(sgn * dy * 60).toFixed(1)}px"><path class="c1" d="${d}"/><path class="c3" d="${d}"/><path class="c2" d="${d}"/></g>`; };
+      // real links: open ovals (face-on) alternating with edge-on links, so the wrapping shows through each loop
+      const deg = (CHAIN_ANGLE[l.id]).toFixed(1);
+      const half = sgn => {
+        const [x, y] = hit(sgn), L = Math.hypot(x - cx, y - cy), n = Math.max(1, Math.round(L / 2.9)), st2 = L / n;
+        let g = "";
+        for (let k = 0; k < n; k++) {
+          const t = (k + .5) * st2, px = (cx + sgn * dx * t).toFixed(2), py = (cy + sgn * dy * t).toFixed(2);
+          g += k % 2 ? `<g transform="translate(${px} ${py}) rotate(${deg})"><path class="le" d="M-1.7 0H1.7"/><path class="leh" d="M-1.5 -.15H1.5"/></g>`
+                     : `<ellipse class="lf" cx="${px}" cy="${py}" rx="1.95" ry="1.05" transform="rotate(${deg} ${px} ${py})"/><ellipse class="lfh" cx="${px}" cy="${py}" rx="1.95" ry="1.05" transform="rotate(${deg} ${px} ${py})"/>`;
+        }
+        return `<g class="half" style="--tx:${(sgn * dx * 60).toFixed(1)}px;--ty:${(sgn * dy * 60).toFixed(1)}px">${g}</g>`;
+      };
       return `<g class="chain" data-id="${l.id}">${half(-1)}${half(1)}</g>`;
     }).join("");
   }
