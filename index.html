@@ -595,7 +595,9 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 .sheet .s .rb{border-right:3px solid #07142b}.sheet .s .bb{border-bottom:3px solid #07142b}
 .sheet .t .cell.bad{background:#7a2b36}
 .sheet .badge{background:#0f2447;border-color:#8fb0e0;color:#e6eefb}
-.sheet .z .num{background:#f4f1ea;color:#1b2333}
+.sheet .z .num{background:#f4f1ea;color:#1b2333;transition:background .2s}
+.sheet .z .num.zbad{background:#ff6b5e;color:#fff;animation:zbad .35s ease-in-out 2}
+@keyframes zbad{50%{transform:scale(1.18)}}
 
 </style>
 <div class="sheet" id="sheet">
@@ -1202,7 +1204,7 @@ function stringLights(bd) {
   }
   sv.innerHTML = h; wrap.appendChild(sv);
   const bulbs = [...sv.querySelectorAll(".lb")];
-  let vis = 0, dead = -1, tm = [];
+  let vis = 0, dead = -1, tm = [], fixing = false, goal = 0;
   const later = (f, ms) => tm.push(setTimeout(f, ms));
   const stop = () => { tm.forEach(clearTimeout); tm = []; };
   function chase(to, t0, dt) {   // walk the lit count from where it is to `to`, one bulb at a time
@@ -1214,10 +1216,11 @@ function stringLights(bd) {
   }
   return {
     set(frac, bad) {
-      const t = Math.round(Math.max(0, Math.min(1, frac)) * N);
+      const t = Math.round(Math.max(0, Math.min(1, frac)) * N); goal = t;
+      if (fixing && !bad) return;                  // a new bulb is being screwed in: it relights to the latest progress when done
       if (bad) {
         if (dead >= 0) return;
-        stop(); dead = Math.max(0, vis - 1); const d = dead;
+        stop(); fixing = false; dead = Math.max(0, vis - 1); const d = dead;
         bulbs[d].classList.add("on", "pop");
         try { hiss(.09, 3400, 900, .07); blip(1700, .05, "square", .035); buzz([20, 30, 40]); } catch (x) {}
         later(() => { bulbs[d].classList.remove("pop", "on"); bulbs[d].classList.add("dead"); sv.classList.add("flick"); }, 140);
@@ -1225,17 +1228,17 @@ function stringLights(bd) {
         return;
       }
       if (dead >= 0) {
-        stop(); const d = dead; dead = -1;
+        stop(); const d = dead; dead = -1; fixing = true;
         bulbs[d].classList.add("screw");
         try { [0, 140, 280, 560, 700, 840].forEach(ms => blip(2300 + Math.random() * 500, .025, "triangle", .03, ms / 1000)); } catch (x) {}
         later(() => bulbs[d].classList.remove("dead"), 480);
         later(() => { bulbs[d].classList.remove("screw"); try { blip(330, .35, "sine", .05, 0, 990); } catch (x) {} }, 1000);
-        later(() => chase(t, 0, 28), 1000);
+        later(() => { fixing = false; chase(goal, 0, 28); }, 1000);
         return;
       }
       stop(); chase(t, 0, 45);
     },
-    win() { stop(); dead = -1; bulbs.forEach(b => b.classList.remove("dead", "pop", "screw")); chase(N, 0, 18); later(() => sv.classList.add("twinkle"), N * 18 + 60); }
+    win() { stop(); dead = -1; fixing = false; bulbs.forEach(b => b.classList.remove("dead", "pop", "screw")); chase(N, 0, 18); later(() => sv.classList.add("twinkle"), N * 18 + 60); }
   };
 }
 
@@ -1405,6 +1408,8 @@ BUILD.zip = (b, done) => {
   const H = mkHist(() => path, v => { path = v; draw(); });
   const adj = (a, c) => Math.abs(Math.floor(a/n) - Math.floor(c/n)) + Math.abs(a%n - c%n) === 1;
   const nextNum = () => path.filter(p => nums[p]).length + 1;
+  // position in the path of the first number reached out of order (-1 if all in order)
+  const orderErr = () => { let want = 1; for (let k = 0; k < path.length; k++) { const v = nums[path[k]]; if (!v) continue; if (v !== want) return k; want++; } return -1; };
   function step(i, tap) {
     if (fin || i == null) return;
     if (!path.length) { if (i === start) path.push(i); else { stt.textContent = "Start at 1."; stt.className = "status bad"; } draw(); return; }
@@ -1417,8 +1422,8 @@ BUILD.zip = (b, done) => {
       return;                                                    // brushing over older parts of the line does nothing
     }
     if (!adj(last, i)) return;
-    if (nums[i] && nums[i] !== nextNum()) return;
-    path.push(i); (nums[i] ? SFX.node : () => SFX.tick(path.length))(); draw();
+    const okNum = nums[i] && orderErr() < 0 && nums[i] === nextNum();
+    path.push(i); (nums[i] ? (okNum ? SFX.node : SFX.nope) : () => SFX.tick(path.length))(); draw();
   }
   let down = false;
   bd.addEventListener("pointerdown", e => { down = true; try { bd.setPointerCapture(e.pointerId); } catch (x) {} step(cellAt(bd, n, e), true); });
@@ -1441,11 +1446,15 @@ BUILD.zip = (b, done) => {
       arrows.appendChild(g);
     });
     cells.forEach((ce, i) => ce.style.background = path.includes(i) ? "#ffffff2e" : "");
-    stt.textContent = path.length ? `${path.length} / ${NN} squares` : ""; stt.className = "status";
+    const ek = orderErr(), bad = ek >= 0;
+    cells.forEach((ce, i) => { const nm = ce.querySelector(".num"); if (nm) nm.classList.toggle("zbad", bad && i === path[ek]); });
+    pl.setAttribute("stroke", bad ? "#ff6b5e" : "#f2b632");
+    if (bad) { stt.textContent = `Out of order: ${nums[path[ek]]} comes after ${path.slice(0, ek).filter(p => nums[p]).length}. Slide back to fix it.`; stt.className = "status bad"; }
+    else { stt.textContent = path.length ? `${path.length} / ${NN} squares` : ""; stt.className = "status"; }
     const c7 = +Object.keys(nums).find(k => nums[k] === P.zip.scrapNum), i7 = sol.indexOf(c7);
     if (path.length > i7 && path.slice(0, i7 + 1).every((p, k) => p === sol[k])) earnScrap("zip", cells[c7]);
-    if (!fin) LS.set(path.length / NN, false);
-    if (!fin && path.length === NN && nums[path[NN - 1]] === K) { fin = true; stt.textContent = ""; LS.win(); done(); }
+    if (!fin) LS.set(path.length / NN, bad);
+    if (!fin && !bad && path.length === NN && nums[path[NN - 1]] === K) { fin = true; stt.textContent = ""; LS.win(); done(); }
   }
   draw();
   return {
@@ -1887,16 +1896,18 @@ BUILD.wend = (b, done) => {
   const adj = (a, c) => Math.abs(Math.floor(a / n) - Math.floor(c / n)) + Math.abs(a % n - c % n) === 1;
   const isFound = k => found.some(f => f.k === k);
   const order = words.map((w, k) => k).sort((x, y) => words[x].length - words[y].length); // shortest on top
-  let fin = false, down = false, hold = null;
+  let fin = false, down = false, hold = null, wbad = false, tapCancel = false;
+  // a let-go string of 3+ letters that can't begin any word still to find counts as a mistake
+  const isBad = () => { const w = path.map(i => L[i]).join(""); return w.length >= 3 && !words.some((x, k) => !isFound(k) && x.startsWith(w)); };
   function line(p, col, w) { const pl = document.createElementNS(svgNS, "polyline"); pl.setAttribute("points", p.map(i => `${i % n + .5},${Math.floor(i / n) + .5}`).join(" ")); pl.setAttribute("fill", "none"); pl.setAttribute("stroke", col); pl.setAttribute("stroke-width", w); pl.setAttribute("stroke-linecap", "round"); pl.setAttribute("stroke-linejoin", "round"); sv.appendChild(pl); }
   function draw() {
     sv.innerHTML = "";
     found.forEach(f => line(f.p, hues[f.k] + "aa", ".62"));
-    if (path.length) line(path, "#ffffff55", ".5");
+    if (path.length) line(path, wbad ? "#ff6b5ecc" : "#ffffff55", ".5");
     const hinted = new Set(); words.forEach((w, k) => { if (!isFound(k)) W_PATHS[k].slice(0, shown[k]).forEach(i => hinted.add(i)); });
-    cells.forEach((c, i) => { c.style.background = owner[i] >= 0 ? hues[owner[i]] + "40" : path.includes(i) ? "#ffffff2e" : ""; c.classList.toggle("hinted", hinted.has(i) && owner[i] < 0); });
-    cur.textContent = path.map(i => L[i]).join("");
-    if (!fin) LS.set(owner.filter(o => o >= 0).length / L.filter(ch => ch !== "#").length, false);
+    cells.forEach((c, i) => { c.style.background = owner[i] >= 0 ? hues[owner[i]] + "40" : path.includes(i) ? (wbad ? "#ff6b5e40" : "#ffffff2e") : ""; c.classList.toggle("hinted", hinted.has(i) && owner[i] < 0); });
+    cur.textContent = path.map(i => L[i]).join(""); cur.style.color = wbad ? "#ff8a80" : "";
+    if (!fin) LS.set(owner.filter(o => o >= 0).length / L.filter(ch => ch !== "#").length, wbad);
     stack.innerHTML = order.map(k => {
       const f = isFound(k), w = words[k];
       return `<div class="wrow">${[...w].map((ch, j) => `<b style="${f ? `background:${hues[k]};color:#fff` : ""}">${f || j < shown[k] ? ch : ""}</b>`).join("")}</div>`;
@@ -1912,7 +1923,8 @@ BUILD.wend = (b, done) => {
       return;
     }
     try { bd.setPointerCapture(e.pointerId); } catch (x) {}
-    down = true; SFX.tick(2);
+    down = true; SFX.tick(2); wbad = false;
+    tapCancel = path.length === 1 && path[0] === i;           // pressing a lone letter again (without dragging) clears it
     const k = path.indexOf(i), last = path[path.length - 1];
     if (k >= 0) path = path.slice(0, k + 1);                 // grab the line at the tip (or cut back to where you pressed)
     else if (path.length && adj(last, i)) path.push(i);       // carry on from the tip
@@ -1925,15 +1937,17 @@ BUILD.wend = (b, done) => {
     const last = path[path.length - 1]; if (i === last) return;
     if (path.length > 1 && i === path[path.length - 2]) { path.pop(); SFX.back(); draw(); return; }
     if (path.includes(i) || owner[i] >= 0 || !adj(last, i)) return;
-    path.push(i); SFX.tick(path.length * 2); draw();
+    path.push(i); tapCancel = false; SFX.tick(path.length * 2); draw();
   });
   const end = () => {
     if (hold) cancelHold();
     if (!down) return; down = false;
     const w = path.map(i => L[i]).join(""), k = words.indexOf(w);
     if (k >= 0 && !isFound(k)) { found.push({k, p: path.slice()}); path.forEach(i => owner[i] = k); SFX.word(path.length); if (w === P.wend.scrapWord) earnScrap("wend", cells[path[0]]); path = []; H.save(); }
-    else if (path.length >= Math.max(...words.map(w => w.length))) { shake(bd); SFX.nope(); path = []; }   // too long to be anything: clear it
+    else if (tapCancel && path.length === 1) { path = []; SFX.back(); }
+    else if (isBad()) { wbad = true; shake(bd); SFX.nope(); }   // not a word, and not the start of one: a mistake (stays red until she changes it)
     // otherwise keep the half-drawn word where it is, like Zip
+    tapCancel = false;
     draw();
     if (found.length === words.length && !fin) { fin = true; cur.textContent = ""; LS.win(); done(); }
   };
