@@ -1,4 +1,4 @@
-# The Lockbox
+# Puzzle Gift
 
 A Christmas escape-box puzzle game for the phone. A frozen chest is covered in eight padlocks. Each lock has a QR code hidden somewhere in the house, and each code opens a puzzle. Solve them all, open the box, and press the button inside.
 
@@ -58,7 +58,8 @@ Every move has its own little sound, and on Android a short vibration: ticks alo
 
 ```
 index.html          the whole game
-manifest.webmanifest  home-screen install settings (portrait, standalone app window)
+manifest.webmanifest  home-screen install settings (name, icons, portrait, standalone app window)
+sw.js                 keeps the installed app working on patchy signal
 assets/icon-*.png   home-screen icons
 assets/car.jpg      the car on the reveal card
 music/puzzles.mp3   main loop: muffled on the title/box screens, full volume inside puzzles

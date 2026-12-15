@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The lockbox</title>
-<meta name="claude:search" content="A Christmas escape-box puzzle game: a locked chest with seven padlocks, each unlocked by scanning a hidden QR code and solving a daily-style logic puzzle. Includes queens placement, sun and moon balancing, path drawing, mini sudoku, a word ladder, a guess-the-category game and an escape-room combination lock. Solving all seven opens the box to reveal a gift.">
+<title>Puzzle Gift</title>
+<meta name="claude:search" content="A Christmas puzzle gift: a wrapped present held shut by eight padlocks on chains and a ribbon, each unlocked by scanning a hidden QR code and solving a daily-style logic puzzle (Queens, Tango, Zip, Mini Sudoku, Crossclimb, Pinpoint, Wend and a combination note).">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="screen-orientation" content="portrait">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta name="application-name" content="Puzzle Gift">
+<meta name="apple-mobile-web-app-title" content="Puzzle Gift">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -41,8 +45,16 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
   <path d="M0 22 C8 10 16 26 26 16 S42 4 52 14 S68 26 78 12 S94 6 100 16 L100 100 L0 100Z" fill="url(#dg)"/>
   <path d="M0 22 C8 10 16 26 26 16 S42 4 52 14 S68 26 78 12 S94 6 100 16" fill="none" stroke="#ffffff" stroke-width="1.2" vector-effect="non-scaling-stroke" opacity=".9"/></svg>
 <div id="title">
-  <svg class="frosty" viewBox="0 0 120 80" aria-hidden="true"><rect x="12" y="30" width="96" height="44" rx="6" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="3"/><path d="M10 32 Q60 2 110 32Z" fill="#8f4c24" stroke="#3a1c0a" stroke-width="3"/><rect x="54" y="8" width="12" height="66" fill="#d6342c"/><path d="M8 30 Q60 0 112 30 L112 40 Q60 22 8 40Z" fill="#dff2ff" opacity=".85"/><path d="M16 74 l3 8 l3-8 M34 74 l2 6 l2-6 M70 74 l3 9 l3-9 M94 74 l2 6 l2-6" fill="#e6f5ff"/><rect x="47" y="40" width="26" height="22" rx="5" fill="#f2b632"/><path d="M52 40 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke="#c3c7ce" stroke-width="4"/></svg>
-  <h1>The lockbox</h1>
+  <svg class="frosty" viewBox="0 0 120 80" aria-hidden="true">
+    <rect x="24" y="33" width="72" height="42" rx="3" fill="#b3202a" stroke="#5a0d12" stroke-width="2"/>
+    <rect x="20" y="24" width="80" height="13" rx="3" fill="#d83641" stroke="#5a0d12" stroke-width="2"/>
+    <g fill="#f2c14e" opacity=".8"><circle cx="34" cy="48" r="1.4"/><circle cx="84" cy="44" r="1.4"/><circle cx="40" cy="66" r="1.4"/><circle cx="80" cy="64" r="1.4"/><circle cx="30" cy="30" r="1.2"/><circle cx="90" cy="31" r="1.2"/></g>
+    <rect x="56" y="24" width="8" height="51" fill="#f2b632" stroke="#8a6206" stroke-width="1"/>
+    <path d="M60 24C54 10 38 8 40 19c1 7 12 7 20 5zM60 24c6-14 22-16 20-5-1 7-12 7-20 5z" fill="#f2b632" stroke="#8a6206" stroke-width="1.6"/><circle cx="60" cy="24" r="4" fill="#f2b632" stroke="#8a6206" stroke-width="1.6"/>
+    <path d="M18 41 102 60" stroke="#5e646e" stroke-width="3.4" stroke-dasharray="4 2.6" stroke-linecap="round"/><path d="M18 41 102 60" stroke="#d5d9df" stroke-width="1.3" stroke-dasharray="4 2.6" stroke-linecap="round"/>
+    <path d="M70 52v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#c3c7ce" stroke-width="2.4"/><rect x="67" y="51" width="16" height="13" rx="3" fill="#e0a526"/><circle cx="75" cy="56.5" r="1.7" fill="#0007"/>
+  </svg>
+  <h1>Puzzle Gift</h1>
   <p>Eight frozen locks. Eight puzzles. Ten minutes on the clock.</p>
   <button class="btn" id="bBegin">Tap to start</button>
   <canvas id="frost" aria-label="Frosted glass. Wipe it away to reveal the title."></canvas>
@@ -73,9 +85,9 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </div>
 <main>
 <header>
-  <h1 id="hTitle">The lockbox</h1>
+  <h1 id="hTitle">Puzzle Gift</h1>
   <span class="hardpill" id="hardPill">Hard mode</span>
-  <p id="hSub">Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.</p>
+  <p id="hSub">Eight locks. Eight puzzles. Find the codes, crack the locks, open the gift.</p>
 </header>
 
 <style>
@@ -298,7 +310,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .vbest.nb{color:#1b7a46;font-weight:700;animation:nbpop .8s cubic-bezier(.3,1.7,.5,1) 1.2s both}
 @keyframes nbpop{from{transform:scale(.5);opacity:0}}
 .vbests{margin-top:4px;font-size:13px;opacity:.7}
-#hardReveal .row2{display:flex;gap:10px;margin-top:10px}#hardReveal .row2 .btn{flex:1;font-size:16px;padding:12px 8px}
+#hardReveal .row2{display:flex;gap:10px;margin-top:10px}#hardReveal .row2 .btn.alt{background:#0000000f;color:var(--cardink);box-shadow:0 4px 0 #0002}#hardReveal .row2 .btn{flex:1;font-size:16px;padding:12px 8px}
 
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .reveal h2{font-size:clamp(30px,8vw,40px);color:var(--red)}
@@ -744,7 +756,7 @@ const LOCKS = [
   {id:"wend",     name:"Wend",        code:"W6N8", art:"pill",    x:66, y:83, r:-6}
 ];
 const P_NORMAL = {"queens": {"regions": [[0, 0, 0, 1, 1, 1, 1], [2, 2, 2, 3, 3, 3, 1], [2, 2, 3, 3, 3, 3, 1], [4, 2, 3, 3, 3, 3, 3], [4, 3, 3, 3, 6, 5, 3], [3, 3, 3, 3, 6, 5, 5], [3, 3, 3, 6, 6, 6, 6]], "solution": [2, 6, 1, 4, 0, 5, 3], "scrapRow": 3}, "sudoku": {"puzzle": [3, 0, 1, 0, 6, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 2, 0, 4, 0, 0, 1, 3, 6, 0, 0, 2, 5, 0], "solution": [3, 2, 1, 4, 6, 5, 4, 5, 6, 3, 2, 1, 1, 3, 2, 5, 4, 6, 5, 6, 4, 1, 3, 2, 2, 4, 5, 6, 1, 3, 6, 1, 3, 2, 5, 4]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0], "cons": [[7, 13, "="], [14, 20, "="], [26, 32, "="], [27, 28, "x"]], "solution": [2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 2, 2, 1, 2, 1]}, "zip": {"nums": {"23": 1, "34": 2, "3": 3, "19": 4, "25": 5, "14": 6, "22": 7, "27": 8}, "path": [23, 29, 35, 34, 33, 32, 31, 30, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 17, 16, 10, 9, 8, 7, 13, 19, 25, 26, 20, 14, 15, 21, 22, 28, 27], "scrapNum": 7}, "lock": {"answer": "230", "clues": [["461", [0, 0]], ["726", [0, 1]], ["301", [0, 2]], ["791", [0, 0]], ["082", [0, 2]]]}, "wend": {"n": 6, "grid": "FALLOCW#RAAOOSCP#CN#TER#SOSETMFRSNTI", "paths": [[24, 18, 12, 6, 0, 1, 2, 3], [13, 14, 8, 9, 15, 21, 22], [29, 35, 34, 28, 27, 33, 32], [17, 11, 5, 4, 10], [30, 31, 25, 26, 20]], "words": ["SNOWFALL", "SCRAPER", "MITTENS", "COCOA", "FROST"], "scrapWord": "SCRAPER"}, "climb": {"mid": [{"w": "WART", "c": "A toad is said to give you one"}, {"w": "CARD", "c": "There's one tucked into every gift under the tree"}, {"w": "WARD", "c": "A wing of a hospital"}, {"w": "CORD", "c": "It plugs the block heater in on frosty nights"}, {"w": "CART", "c": "You push one through the grocery store"}], "order": ["CORD", "CARD", "CART", "WART", "WARD"], "top": "COLD", "bot": "WARM", "banner": "Top and bottom: two ways to describe a colour palette, or a weather front.", "scrapWord": "WARD"}, "pin": {"words": ["Rumour", "Fire", "Argument", "Day", "Engine"], "match": "start", "answer": "Things you start", "reveal": "Things you start!", "hints": ["Think of a verb. What do you do to every one of these?", "It's a five-letter verb starting with S.", "Things you ___ \u2026 rhymes with \u201cheart\u201d."]}, "scrapHints": {"zip": "A scrap is hiding in Zip. Connect the path correctly as far as the 7.", "sudoku": "A scrap is tucked into Mini Sudoku's top-right box.", "queens": "One of the Santa hats in Queens is sitting on a scrap.", "climb": "A scrap is folded into Crossclimb's hospital word.", "wend": "A scrap is buried in Wend. Find the thing that clears a frosty windshield."}};
-const P_HARD = {"queens": {"regions": [[1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0, 2], [1, 1, 1, 1, 0, 0, 2, 2, 2], [1, 4, 2, 2, 2, 2, 2, 2, 3], [4, 4, 4, 4, 4, 4, 2, 3, 3], [5, 4, 4, 4, 4, 4, 4, 4, 3], [7, 7, 7, 4, 6, 4, 4, 4, 3], [7, 7, 8, 8, 4, 4, 4, 4, 3], [8, 8, 8, 8, 8, 4, 4, 4, 3]], "solution": [7, 2, 6, 8, 5, 0, 4, 1, 3], "scrapRow": 4}, "sudoku": {"puzzle": [4, 0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 2, 0, 5, 0, 4, 0, 3, 0, 0, 0, 0], "solution": [4, 1, 3, 2, 6, 5, 2, 5, 6, 1, 4, 3, 1, 4, 2, 3, 5, 6, 3, 6, 5, 4, 2, 1, 6, 2, 1, 5, 3, 4, 5, 3, 4, 6, 1, 2]}, "lock": {"answer": "1307", "clues": [["2603", [1, 1]], ["9273", [0, 2]], ["1295", [1, 0]], ["8426", [0, 0]], ["2819", [0, 1]]]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "cons": [[8, 9, "="], [15, 16, "="], [12, 18, "x"], [34, 35, "="], [17, 23, "="], [13, 14, "="]], "solution": [2, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 2, 1, 1, 1, 2, 1, 2, 2]}, "zip": {"n": 6, "nums": {"11": 3, "15": 5, "16": 7, "19": 4, "23": 6, "29": 2, "30": 1}, "path": [30, 31, 32, 33, 34, 35, 29, 28, 27, 26, 25, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 10, 9, 8, 7, 13, 19, 20, 14, 15, 21, 22, 23, 17, 16], "scrapNum": 4}, "wend": {"grid": "MISCALS#GTLRO#NO#EE#TGGETOBO#WONGO#WPLAGELONSICIC", "words": ["MISTLETOE", "TOBOGGAN", "SNOWPLOW", "ICICLE", "EGGNOG", "CAROLS"], "paths": [[0, 1, 2, 9, 10, 17, 24, 25, 18], [20, 27, 26, 33, 32, 39, 38, 31], [44, 43, 42, 35, 36, 37, 30, 29], [45, 46, 47, 48, 41, 40], [23, 22, 21, 14, 15, 8], [3, 4, 11, 12, 5, 6]], "n": 7, "scrapWord": "ICICLE"}, "climb": {"mid": [{"w": "MALE", "c": "Like Santa, but not Mrs. Claus"}, {"w": "HALL", "c": "Deck the ___s with boughs of holly"}, {"w": "MALT", "c": "Malted milk balls start with it; so does Scotch"}, {"w": "BALL", "c": "A glass one hangs from every branch"}, {"w": "HALE", "c": "___ and hearty: still going strong, like Santa at his age"}], "order": ["BALL", "HALL", "HALE", "MALE", "MALT"], "top": "BELL", "bot": "MELT", "banner": "Top and bottom: one jingles on a sleigh, the other is what a snowman does in March.", "scrapWord": "HALL"}, "pin": {"words": ["Odd", "Eye", "Meat", "Foot", "Snow"], "match": "ball", "answer": "___ ball", "reveal": "Oddball, eyeball, meatball, football, snowball. It's all ___ ball!", "hints": ["Every one of these fits in front of the same word.", "Something you can throw, kick, or serve with spaghetti.", "Add a round four-letter word after each one."]}, "scrapHints": {"zip": "A scrap is hiding in Zip. Connect the path correctly as far as the 4.", "sudoku": "A scrap is tucked into Mini Sudoku's top-right box.", "queens": "One of the Santa hats in Queens is sitting on a scrap.", "climb": "A scrap is folded into Crossclimb's 'Deck the ___s' word.", "wend": "A scrap is buried in Wend. Find what hangs from frosty eaves."}};
+const P_HARD = {"queens": {"regions": [[1, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0, 2], [1, 1, 1, 1, 0, 0, 2, 2, 2], [1, 4, 2, 2, 2, 2, 2, 2, 3], [4, 4, 4, 4, 4, 4, 2, 3, 3], [5, 4, 4, 4, 4, 4, 4, 4, 3], [7, 7, 7, 4, 6, 4, 4, 4, 3], [7, 7, 8, 8, 4, 4, 4, 4, 3], [8, 8, 8, 8, 8, 4, 4, 4, 3]], "solution": [7, 2, 6, 8, 5, 0, 4, 1, 3], "scrapRow": 4}, "sudoku": {"puzzle": [4, 0, 0, 0, 0, 5, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 2, 0, 5, 0, 4, 0, 3, 0, 0, 0, 0], "solution": [4, 1, 3, 2, 6, 5, 2, 5, 6, 1, 4, 3, 1, 4, 2, 3, 5, 6, 3, 6, 5, 4, 2, 1, 6, 2, 1, 5, 3, 4, 5, 3, 4, 6, 1, 2]}, "lock": {"answer": "1307", "clues": [["2603", [1, 1]], ["9273", [0, 2]], ["1295", [1, 0]], ["8426", [0, 0]], ["2819", [0, 1]]]}, "tango": {"givens": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "cons": [[8, 9, "="], [15, 16, "="], [12, 18, "x"], [34, 35, "="], [17, 23, "="], [13, 14, "="]], "solution": [2, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 1, 2, 1, 2, 2, 1, 1, 1, 2, 1, 2, 2]}, "zip": {"n": 6, "nums": {"11": 3, "15": 5, "16": 7, "19": 4, "23": 6, "29": 2, "30": 1}, "path": [30, 31, 32, 33, 34, 35, 29, 28, 27, 26, 25, 24, 18, 12, 6, 0, 1, 2, 3, 4, 5, 11, 10, 9, 8, 7, 13, 19, 20, 14, 15, 21, 22, 23, 17, 16], "scrapNum": 4}, "wend": {"grid": "MISCALS#GTLRO#NO#EE#TGGETOBO#WONGO#WPLAGELONSICIC", "words": ["MISTLETOE", "TOBOGGAN", "SNOWPLOW", "ICICLE", "EGGNOG", "CAROLS"], "paths": [[0, 1, 2, 9, 10, 17, 24, 25, 18], [20, 27, 26, 33, 32, 39, 38, 31], [44, 43, 42, 35, 36, 37, 30, 29], [45, 46, 47, 48, 41, 40], [23, 22, 21, 14, 15, 8], [3, 4, 11, 12, 5, 6]], "n": 7, "scrapWord": "ICICLE"}, "climb": {"mid": [{"w": "MALE", "c": "Like Santa, but not Mrs. Claus"}, {"w": "HALL", "c": "Deck the ___s with boughs of holly"}, {"w": "MALT", "c": "Malted milk balls get their flavour from it"}, {"w": "BALL", "c": "A glass one hangs from every branch"}, {"w": "MALL", "c": "Where the last-minute Christmas shoppers end up"}], "order": ["BALL", "HALL", "MALL", "MALE", "MALT"], "top": "BELL", "bot": "MELT", "banner": "Top and bottom: one jingles on a sleigh, the other is what a snowman does in March.", "scrapWord": "HALL"}, "pin": {"words": ["Odd", "Eye", "Meat", "Foot", "Snow"], "match": "ball", "answer": "___ ball", "reveal": "Oddball, eyeball, meatball, football, snowball. It's all ___ ball!", "hints": ["Every one of these fits in front of the same word.", "Something you can throw, kick, or serve with spaghetti.", "Add a round four-letter word after each one."]}, "scrapHints": {"zip": "A scrap is hiding in Zip. Connect the path correctly as far as the 4.", "sudoku": "A scrap is tucked into Mini Sudoku's top-right box.", "queens": "One of the Santa hats in Queens is sitting on a scrap.", "climb": "A scrap is folded into Crossclimb's 'Deck the ___s' word.", "wend": "A scrap is buried in Wend. Find what hangs from frosty eaves."}};
 let P = P_NORMAL;
 /* ============================ */
 
@@ -999,7 +1011,14 @@ const snow = (() => {
   const fit = () => { const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
   addEventListener("resize", fit); fit();
   const make = top => ({x: Math.random() * W, y: top ? -10 - Math.random() * 40 : Math.random() * H, r: .9 + Math.random() * 2.8, v: .35 + Math.random() * .8, p: Math.random() * 6.28, a: .75 + Math.random() * .25});
+  // one pre-drawn flake, stamped many times: far cheaper than drawing a circle per flake per frame
+  const spr = document.createElement("canvas"); spr.width = spr.height = 32;
+  { const g = spr.getContext("2d"), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "#fff"); gr.addColorStop(.55, "#fff"); gr.addColorStop(1, "#fff0"); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }
+  let paused = false;
   function frame(now) {
+    // a puzzle sheet covers the screen: stop drawing (clear once) until it closes
+    if (document.body.classList.contains("insheet")) { if (!paused) { cx.clearRect(0, 0, W, H); paused = true; } last = now; requestAnimationFrame(frame); return; }
+    paused = false;
     const dt = Math.min(50, now - last) / 16.7; last = now;
     const level = Math.min(1, st.solved.length / LOCKS.length);       // 0 → 1 as locks come off
     const speed = 1 + level * 1.8;
@@ -1015,13 +1034,13 @@ const snow = (() => {
         if (flakes.length > target || melt) { flakes.splice(k, 1); continue; }
         Object.assign(f, make(true));
       }
-      cx.globalAlpha = f.a; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fillStyle = "#fff"; cx.fill();
+      const z = f.r * 2.3; cx.globalAlpha = f.a; cx.drawImage(spr, f.x - z / 2, f.y - z / 2, z, z);
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   return {
-    update() { const n = st.solved.length; melt = st.started ? 1 : 0; target = st.started ? 0 : Math.round(40 + 70 * Math.min(n, 4) + 120 * Math.max(0, n - 4)); },
+    update() { const n = st.solved.length; melt = st.started ? 1 : 0; target = st.started ? 0 : Math.round(40 + 35 * Math.min(n, 4) + 45 * Math.max(0, n - 4)); },
     meltAway() { melt = 1; target = 0; }
   };
 })();
@@ -1192,6 +1211,7 @@ function openPuzzleNow(id) {
 let justSolved = null;
 function closeSheet() {
   $("#sheet").classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("insheet"); cur = null;
+  setTimeout(() => { if (!cur) $("#shBody").innerHTML = ""; }, 50);   // drop the closed puzzle's board (stops its garland/lights work)
   music("title");
   const j = justSolved; justSolved = null; drawLocks(j);
   if (j) requestAnimationFrame(() => requestAnimationFrame(() => dropLock(j)));
@@ -1484,6 +1504,7 @@ function garland(box, rowsFn) {
   }
   (function layout() {
     if (!box.isConnected) return;
+    if (!document.body.classList.contains("insheet")) return void setTimeout(layout, 400);
     const R = box.getBoundingClientRect(), rows = rowsFn();
     sv.setAttribute("viewBox", `0 0 ${R.width} ${R.height}`);
     rows.forEach(([row, key], k) => {
@@ -2470,6 +2491,9 @@ $("#cYes").onclick = () => { if (wipeBest) { try { localStorage.removeItem(BEST_
 $("#bFast").onclick = () => { st.fast = !st.fast; save(); drawLocks(); toast(st.fast ? "Fast clock on: puzzles burn 20 s per second" : "Fast clock off"); };
 $("#bTest").onclick = () => { st.test = !st.test; save(); drawLocks(); };
 
+// installable app: a small service worker keeps the game working on patchy signal (hosted site only)
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !/claude\.ai|claudeusercontent/.test(location.host)) navigator.serviceWorker.register("sw.js").catch(() => {});
+
 /* codes arriving in the link, e.g. page#lockbox-q7k4 */
 // every 1.5 to 3 seconds, one random lock that's ready to open gives a little wiggle
 (function wiggle() {
@@ -2523,6 +2547,15 @@ window.addEventListener("hashchange", fromHash);
     for (let y = 0; y < cv.height; y += step) for (let x = 0; x < cv.width; x += step) { tot++; if (img[(y * cv.width + x) * 4 + 3] < 90) clear++; }
     return clear / tot;
   }
+  // the music fades in through the glass: silent under full frost, up to the gift screen's level once it's wiped clear
+  function frostMusic(share) {
+    if (muted) return;
+    try {
+      if (!musicOn) { actx(); wire(); prime(); musicOn = true; curTrack = "title"; }
+      const pz = tracks.puzzles; playTrack(pz);
+      setLevel(pz, FAR.gain * Math.min(1, share / .42), FAR.cutoff, .5);
+    } catch (e) {}
+  }
   function startSwish() {
     const ac = actx(); if (!ac || swish) return;
     const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, 2); n.loop = true;
@@ -2535,6 +2568,7 @@ window.addEventListener("hashchange", fromHash);
     if (cleared) return; cleared = true;
     cv.classList.add("clear"); $("#wipeHint").classList.add("gone"); title.classList.add("revealed");
     swishLevel(0);
+    if (musicOn) frostMusic(1);
     try { const ac = actx(); if (ac) { const t = ac.currentTime; [1568, 2093, 2637].forEach((f, k) => { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; const g = ac.createGain(); g.gain.setValueAtTime(.0001, t + k * .09); g.gain.exponentialRampToValueAtTime(.08, t + k * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t + k * .09 + .9); o.connect(g); g.connect(ac.destination); o.start(t + k * .09); o.stop(t + k * .09 + 1); }); } } catch (e) {}
   }
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.timeStamp]; };
@@ -2544,9 +2578,10 @@ window.addEventListener("hashchange", fromHash);
     const p = pos(e); wipe(last[0], last[1], p[0], p[1]);
     swishLevel(Math.hypot(p[0] - last[0], p[1] - last[1]) / Math.max(1, (p[2] - last[2]) / 16));
     last = p;
-    if (++moves % 10 === 0 && clearedShare() > .42) reveal();
+    if (++moves % 10 === 0) { const sh = clearedShare(); if (musicOn) frostMusic(sh); if (sh > .42) reveal(); }
   });
-  const up = () => { last = null; swishLevel(0); if (!cleared && clearedShare() > .42) reveal(); };
+  // lifting the finger counts as a tap, which is what lets a phone start audio
+  const up = () => { last = null; swishLevel(0); if (cleared) return; const sh = clearedShare(); frostMusic(sh); if (sh > .42) reveal(); };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   addEventListener("resize", () => { if (!cleared) paint(); });
   paint();
