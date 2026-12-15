@@ -339,6 +339,24 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 @keyframes winpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 .win h3{font-size:24px}
 .win .wreveal{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ffd76a;color:#1b2333;font:700 17px Fredoka,sans-serif}
+/* solve celebration: snow burst, then the sleigh towing in the result card */
+.sburst{position:fixed;z-index:31;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;pointer-events:none;transform:translate(-50%,-50%);animation:sburst 1.2s cubic-bezier(.15,.7,.3,1) forwards}
+.sburst.flake{background:none;box-shadow:none;color:#fff;line-height:1;width:auto!important;height:auto!important;text-shadow:0 0 6px #fff}
+@keyframes sburst{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(160deg)}}
+.sleigh{position:fixed;z-index:32;left:0;width:min(250px,62vw);pointer-events:none;animation:sleighFly 2.3s linear forwards;filter:drop-shadow(0 4px 6px #0008)}
+.sleigh svg{display:block;width:100%;animation:sleighBob .5s ease-in-out infinite alternate}
+.sleigh .gal{animation:gal .22s steps(2) infinite;transform-box:fill-box;transform-origin:50% 0}
+.sleigh .d2 .gal{animation-delay:-.11s}
+@keyframes gal{50%{transform:scaleX(-1)}}
+@keyframes sleighFly{0%{transform:translateX(105vw)}100%{transform:translateX(calc(-100% - 10vw))}}
+@keyframes sleighBob{to{transform:translateY(-6px) rotate(-2deg)}}
+.rope{position:fixed;inset:0;width:100vw;height:100vh;z-index:31;pointer-events:none;transition:opacity .25s}
+.rope.slip{opacity:0}
+.sheet .win.towed{animation:towed 1.3s linear both}
+@keyframes towed{0%{transform:translate(calc(-50% + 110vw),-50%) rotate(7deg);box-shadow:0 0 0 100vmax #0000,0 12px 40px #0000}
+ 80%{transform:translate(calc(-50% + 4vw),-50%) rotate(4deg);box-shadow:0 0 0 100vmax #0008,0 12px 40px #000a}
+ 90%{transform:translate(calc(-50% - 2vw),-50%) rotate(-3deg)}
+ 100%{transform:translate(-50%,-50%) rotate(0);box-shadow:0 0 0 100vmax #000a,0 12px 40px #000a}}
 .win button{margin-top:10px;min-height:46px;padding:0 22px;border-radius:12px;background:#fff;color:#1a6b45;font:700 17px Fredoka,sans-serif}
 .shake{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
@@ -579,7 +597,10 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 .lb.screw{animation:screw 1s ease-in-out}
 @keyframes screw{0%{transform:none}10%{transform:scaleX(-1)}20%{transform:translateY(.5px) scaleX(1)}30%{transform:translateY(1px) scaleX(-1)}40%{transform:translateY(1.6px)}47%,53%{transform:translateY(3px);opacity:0}62%{transform:translateY(1.6px) scaleX(-1);opacity:1}72%{transform:translateY(1px) scaleX(1)}82%{transform:translateY(.5px) scaleX(-1)}92%,100%{transform:none}}
 .lsv.twinkle .lb.on .halo{animation:ltw 1.2s ease-in-out infinite}
-.lsv.twinkle .lb:nth-child(odd) .halo{animation-delay:-.6s}
+.lsv.twinkle .lb.alt .halo{animation-delay:-.6s}
+.lsv.dance .lb.on .halo,.lsv.dance .lb.on .gl{animation:ldance .32s steps(1) infinite}
+.lsv.dance .lb.alt .halo,.lsv.dance .lb.alt .gl{animation-delay:-.16s}
+@keyframes ldance{50%{opacity:.18}}
 @keyframes ltw{50%{opacity:.15}}
 
 /* darker night-blue boards for Sudoku, Tango, Zip and Wend */
@@ -1016,7 +1037,7 @@ function openPuzzleNow(id) {
   const l = LOCKS.find(l => l.id === id);
   $("#shTitle").textContent = l.name;
   const body = $("#shBody"); body.innerHTML = "";
-  document.querySelectorAll("#sheet > .win").forEach(w => w.remove());
+  document.querySelectorAll("#sheet > .win").forEach(w => w.remove()); celebT.forEach(clearTimeout); celebT = [];
   api = BUILD[id](body, () => solved(id)) || {};
   api.done = false;
   $("#tbUndo").style.display = api.undo ? "" : "none";
@@ -1122,7 +1143,65 @@ function solved(id) {
   w.innerHTML = `<h3>Lock ${st.solved.length}/${LOCKS.length} open</h3><div>Took ${fmt(t)}${h ? ` <small>(${h} hint${h > 1 ? "s" : ""}, +${fmt(h * PENALTY)})</small>` : ""}<br>${rem >= 0 ? fmt(rem) + " remaining" : "+" + fmt(-rem) + " over time"}</div>${api.reveal ? '<p class="wreveal"></p>' : ""}<div style="display:none">${left ? left + " to go, " + (rem >= 0 ? fmt(rem) + " left on the clock." : "and you're over time.") : "That was the last one…"}</div><button>Back to the box</button>`;
   if (api.reveal) w.querySelector(".wreveal").textContent = api.reveal;
   w.querySelector("button").onclick = closeSheet;
-  $("#sheet").appendChild(w);
+  const hasLights = !!$("#shBody .lsv");
+  celebrateSolve(w, hasLights ? 1450 : 150);
+}
+/* puzzle solved: lights dance, snow bursts off the board, then a sleigh tows the result card into view */
+let celebT = [];
+function celebrateSolve(w, t0) {
+  celebT.forEach(clearTimeout); celebT = [];
+  const at = (ms, f) => celebT.push(setTimeout(() => { if ($("#sheet").classList.contains("on")) f(); }, ms));
+  at(Math.max(0, t0 - 750), () => snowBurst());
+  at(t0, () => sleighIn(w));
+}
+function snowBurst() {
+  const bd = $("#shBody .board") || $("#shBody"), r = bd.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, innerHeight * .6) / 2;
+  try { hiss(.6, 600, 4000, .08); [1568, 2093, 2637, 3136].forEach((f, k) => blip(f, .4, "sine", .04, .05 + k * .06)); } catch (e) {}
+  for (let k = 0; k < 46; k++) {
+    const f = el("div", "sburst"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * Math.max(innerWidth, innerHeight) * .45, sz = 4 + Math.random() * 11;
+    f.style.cssText = `left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d * .8 + 60}px;animation-duration:${.9 + Math.random() * .6}s`;
+    if (Math.random() < .3) { f.classList.add("flake"); f.textContent = "❄"; f.style.fontSize = sz * 1.8 + "px"; }
+    document.body.appendChild(f); setTimeout(() => f.remove(), 1700);
+  }
+}
+const SLEIGH_SVG = `<svg viewBox="0 0 260 80" aria-hidden="true">
+ <g class="deer"><g class="gal"><path d="M24 50l-8 14M30 50l-4 15M52 50l6 13M58 49l9 12" stroke="#5b3a20" stroke-width="3" stroke-linecap="round"/></g>
+  <ellipse cx="42" cy="42" rx="20" ry="9.5" fill="#8a5a35"/><path d="M26 38c-4-6-6-11-8-15" stroke="#8a5a35" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="14" cy="21" rx="7" ry="5.5" fill="#8a5a35"/><ellipse cx="8" cy="23" rx="3.4" ry="2.6" fill="#a8774d"/><circle cx="5.2" cy="22.6" r="1.8" fill="#222"/><circle cx="13" cy="19" r="1.1" fill="#111"/>
+  <path d="M16 16c-1-6 2-10 6-12M19 10l5-2M14 16c-3-5-3-9-1-13M13 9l-4-2" stroke="#d9c39a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M62 40l6-4" stroke="#8a5a35" stroke-width="4" stroke-linecap="round"/></g>
+ <g class="deer d2" transform="translate(66 -6)"><g class="gal"><path d="M24 50l-8 14M30 50l-4 15M52 50l6 13M58 49l9 12" stroke="#5b3a20" stroke-width="3" stroke-linecap="round"/></g>
+  <ellipse cx="42" cy="42" rx="20" ry="9.5" fill="#7a4d2c"/><path d="M26 38c-4-6-6-11-8-15" stroke="#7a4d2c" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="14" cy="21" rx="7" ry="5.5" fill="#7a4d2c"/><ellipse cx="8" cy="23" rx="3.4" ry="2.6" fill="#9a6a42"/><circle cx="5.2" cy="22.6" r="1.8" fill="#222"/><circle cx="13" cy="19" r="1.1" fill="#111"/>
+  <path d="M16 16c-1-6 2-10 6-12M19 10l5-2M14 16c-3-5-3-9-1-13M13 9l-4-2" stroke="#d9c39a" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+ <path d="M40 38q35 10 66 0q30-8 62 10" stroke="#f2b632" stroke-width="2" fill="none"/>
+ <circle cx="40" cy="36" r="2.4" fill="#f2b632"/><circle cx="106" cy="31" r="2.4" fill="#f2b632"/>
+ <path d="M160 68h80q14 0 14-12" stroke="#f2b632" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M160 68q-8 0-8-7" stroke="#f2b632" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <path d="M178 66v-6M226 66v-6" stroke="#f2b632" stroke-width="3"/>
+ <path d="M166 60l5-24q28-8 62 0l10 24z" fill="#c0392b" stroke="#8e1b16" stroke-width="1.5"/><path d="M170 44q36-6 70 0" stroke="#f2b632" stroke-width="2" fill="none"/>
+ <circle cx="228" cy="26" r="11" fill="#9a6a42"/><path d="M222 16q6-5 12 0" stroke="#6d4a2c" stroke-width="2" fill="none"/>
+ <path d="M190 40q0-16 13-16q13 0 13 16z" fill="#d6342c"/><circle cx="203" cy="16" r="7" fill="#f2c7a5"/>
+ <path d="M196 17q7 14 14 0q-2 5-7 5q-5 0-7-5z" fill="#fff"/><path d="M195 13q3-12 15-6l4 9z" fill="#d6342c"/><circle cx="215" cy="17" r="2.6" fill="#fff"/><path d="M195 13q8-2 15 0" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <path d="M191 30q-12 2-14 8" stroke="#d6342c" stroke-width="5" stroke-linecap="round"/>
+</svg>`;
+function sleighIn(w) {
+  const sh = $("#sheet");
+  const sl = el("div", "sleigh", SLEIGH_SVG); document.body.appendChild(sl);
+  const rope = document.createElementNS("http://www.w3.org/2000/svg", "svg"); rope.setAttribute("class", "rope");
+  rope.innerHTML = `<path fill="none" stroke="#e8d9b0" stroke-width="2.2" stroke-linecap="round"/>`; document.body.appendChild(rope);
+  w.classList.add("towed"); sh.appendChild(w);
+  const cardTop = innerHeight / 2 - w.offsetHeight / 2;
+  sl.style.top = Math.max(12, cardTop - 120) + "px";
+  try { for (let k = 0; k < 22; k++) blip(2500 + Math.random() * 1200, .09, "triangle", .028, k * .075); } catch (e) {}
+  const t0 = performance.now(), path = rope.firstChild;
+  (function tick() {
+    const T = performance.now() - t0, a = sl.getBoundingClientRect(), b = w.getBoundingClientRect();
+    const x1 = a.left + a.width * .62, y1 = a.top + a.height * .78, x2 = b.left + 18, y2 = b.top + 6;
+    const sag = Math.max(0, 30 - Math.hypot(x2 - x1, y2 - y1) / 12);
+    path.setAttribute("d", `M${x1},${y1} Q${(x1 + x2) / 2},${(y1 + y2) / 2 + sag} ${x2},${y2}`);
+    if (T > 1250) rope.classList.add("slip");
+    if (T < 2300 && document.body.contains(sl)) requestAnimationFrame(tick);
+  })();
+  setTimeout(() => { sl.remove(); rope.remove(); w.classList.remove("towed"); }, 2300);
 }
 /* toolbar: undo, hint (10 s cooldown), reset this puzzle */
 function tools() {
@@ -1203,7 +1282,7 @@ function stringLights(bd) {
       <rect x="-.75" y="-.35" width="1.5" height="1.45" rx=".3" fill="#2f5c3a"/></g></g></g>`;
   }
   sv.innerHTML = h; wrap.appendChild(sv);
-  const bulbs = [...sv.querySelectorAll(".lb")];
+  const bulbs = [...sv.querySelectorAll(".lb")]; bulbs.forEach((b, k) => b.classList.toggle("alt", k % 2 === 1));
   let vis = 0, dead = -1, tm = [], fixing = false, goal = 0;
   const later = (f, ms) => tm.push(setTimeout(f, ms));
   const stop = () => { tm.forEach(clearTimeout); tm = []; };
@@ -1238,7 +1317,11 @@ function stringLights(bd) {
       }
       stop(); chase(t, 0, 45);
     },
-    win() { stop(); dead = -1; fixing = false; bulbs.forEach(b => b.classList.remove("dead", "pop", "screw")); chase(N, 0, 18); later(() => sv.classList.add("twinkle"), N * 18 + 60); }
+    win() {
+      stop(); dead = -1; fixing = false; bulbs.forEach(b => b.classList.remove("dead", "pop", "screw")); chase(N, 0, 18);
+      later(() => sv.classList.add("dance"), N * 18 + 40);                                         // flash back and forth…
+      later(() => { sv.classList.remove("dance"); sv.classList.add("twinkle"); }, N * 18 + 1250);  // …then settle into a twinkle
+    }
   };
 }
 
