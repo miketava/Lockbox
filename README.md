@@ -111,3 +111,7 @@ Live camera scanning needs HTTPS, which Pages provides. Where the camera is bloc
 ## Credits
 
 Made by Mike for Christmas 2026. The puzzle styles are an homage to a daily puzzle habit more than 300 days long. Music made with Suno.
+
+## Best times
+
+After the first real finish, the end cards keep her best normal and hard times (test-mode runs aren't recorded) and offer a replay of either mode without needing the QR codes. The hidden debug menu's "start over" also wipes the best times, so use it for a clean hand-over.
