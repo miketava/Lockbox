@@ -85,6 +85,7 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 </div>
 <main>
 <header>
+  <button id="bDbg" aria-label="Settings (tap 3 times)">❄</button>
   <h1 id="hTitle">Puzzle Gift</h1>
   <span class="hardpill" id="hardPill">Hard mode</span>
   <p id="hSub">Eight locks. Eight puzzles. Find the codes, crack the locks, open the gift.</p>
@@ -306,6 +307,10 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 <style>
 .reveal{display:none;margin:24px 0 0;background:var(--card);color:var(--cardink);border-radius:20px;padding:26px 20px;text-align:center;box-shadow:0 10px 40px #0008;animation:pop .7s cubic-bezier(.3,1.5,.5,1)}
 .reveal.on{display:block}
+header{position:relative}
+#hTitle{-webkit-user-select:none;user-select:none}
+#bDbg{position:absolute;left:-6px;top:-8px;width:40px;height:40px;padding:0;background:none;color:var(--ink);opacity:.28;font-size:17px;line-height:40px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#bDbg:active{opacity:.6}
 .vbest{margin-top:10px;font:600 15px Fredoka,sans-serif}
 .vbest.nb{color:#1b7a46;font-weight:700;animation:nbpop .8s cubic-bezier(.3,1.7,.5,1) 1.2s both}
 @keyframes nbpop{from{transform:scale(.5);opacity:0}}
@@ -2451,7 +2456,7 @@ function clearBox() {
 }
 function modeText() {
   document.body.classList.toggle("hard", mode === "hard");
-  $("#hSub").textContent = mode === "hard" ? "Eight harder puzzles, no codes needed. Twenty minutes. If the clock runs out, you start over." : "Eight locks. Eight puzzles. Find the codes, crack the locks, open the box.";
+  $("#hSub").textContent = mode === "hard" ? "Eight harder puzzles, no codes needed. Twenty minutes. If the clock runs out, you start over." : "Eight locks. Eight puzzles. Find the codes, crack the locks, open the gift.";
   $("#cLim").textContent = limMin() + ":00";
   $("#bHardJump").textContent = mode === "hard" ? "back to the gift (normal mode)" : "skip to hard mode";
 }
@@ -2476,7 +2481,7 @@ $("#tuAgain").onclick = () => setMode("hard", true);
 $("#tuGift").onclick = () => setMode("normal");
 // hidden debug menu: three quick taps on the title
 { let taps = 0, tt = 0;
-  $("#hTitle").addEventListener("click", () => { taps = Date.now() - tt < 600 ? taps + 1 : 1; tt = Date.now(); if (taps >= 3) { taps = 0; $("#dbg").classList.add("on"); } });
+  $("#bDbg").addEventListener("click", () => { taps = Date.now() - tt < 600 ? taps + 1 : 1; tt = Date.now(); if (taps >= 3) { taps = 0; $("#dbg").classList.add("on"); } });
 }
 $("#dbgClose").onclick = () => $("#dbg").classList.remove("on");
 $("#bHardJump").onclick = () => setMode(mode === "hard" ? "normal" : "hard");
