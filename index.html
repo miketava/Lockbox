@@ -124,6 +124,13 @@ header p{margin:8px auto 0;color:var(--mute);max-width:34ch}
 .chain .leh{stroke:#c9ced6;stroke-width:.45;stroke-linecap:round}
 .chain{filter:drop-shadow(0 1.2px 1px #0008)}
 .chain.gone{display:none}
+/* hard mode: the gift comes in blue snowflake paper with a silver ribbon */
+body.hard .lid,body.hard .box,body.hard .rim,body.hard .lidtop{border-color:#0d2550;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg stroke='%23fff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' fill='none'%3E%3Cpath d='M18 6v24M7.6 12l20.8 12M7.6 24l20.8-12M18 6l-3 3M18 6l3 3M18 30l-3-3M18 30l3-3'/%3E%3Cpath d='M54 40v20M45.3 45l17.4 10M45.3 55l17.4-10' stroke-opacity='.45' stroke-width='1.3'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='50' cy='14' r='1.5' fill-opacity='.6'/%3E%3Ccircle cx='14' cy='52' r='1.5' fill-opacity='.6'/%3E%3Ccircle cx='36' cy='40' r='1' fill-opacity='.5'/%3E%3Ccircle cx='64' cy='26' r='1' fill-opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px,linear-gradient(#3477d6,#1b4796)}
+body.hard .lid,body.hard .lidtop{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg stroke='%23fff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' fill='none'%3E%3Cpath d='M18 6v24M7.6 12l20.8 12M7.6 24l20.8-12M18 6l-3 3M18 6l3 3M18 30l-3-3M18 30l3-3'/%3E%3Cpath d='M54 40v20M45.3 45l17.4 10M45.3 55l17.4-10' stroke-opacity='.45' stroke-width='1.3'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='50' cy='14' r='1.5' fill-opacity='.6'/%3E%3Ccircle cx='14' cy='52' r='1.5' fill-opacity='.6'/%3E%3Ccircle cx='36' cy='40' r='1' fill-opacity='.5'/%3E%3Ccircle cx='64' cy='26' r='1' fill-opacity='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/64px 64px,linear-gradient(#3d82e0,#1f4fa3)}
+body.hard .rib,body.hard .ribh{background:linear-gradient(90deg,#8a96a6,#f4f7fb 35%,#c9d2dd 55%,#8a96a6);box-shadow:0 0 0 1.5px #5d6a7a}
+body.hard .ribh{background:linear-gradient(#8a96a6,#f4f7fb 35%,#c9d2dd 55%,#8a96a6)}
+body.hard .front .bow path:not([fill="none"]),body.hard .front .bow ellipse{fill:#dfe6ee;stroke:#5d6a7a}
+
 .chain.fall .half{animation:chainPart 1.05s cubic-bezier(.45,0,.8,.5) forwards}
 @keyframes chainPart{0%{transform:none}22%{transform:translateY(2.5px)}100%{transform:translate(var(--tx),calc(var(--ty) + 4px));opacity:0}}
 .inside{position:absolute;left:4%;right:4%;top:28%;height:30%;border-radius:10px;background:radial-gradient(#ffd76a55,#0000);opacity:0;transition:opacity 1s .4s;z-index:1}
