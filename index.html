@@ -541,10 +541,20 @@ button{touch-action:manipulation}
 .sh-top h2{color:var(--ink)}
 .sh-top>button,.sh-foot .tools button{background:#ffffff17!important;color:var(--ink)!important}
 .sheet{position:fixed}
-.sh-top{position:relative;display:grid!important;grid-template-columns:44px auto 1fr 40px 40px;align-items:center;gap:8px;padding:8px 12px!important}
+.sh-top{position:relative;display:grid!important;grid-template-columns:44px auto 1fr 40px 40px 40px;align-items:center;gap:8px;padding:8px 12px!important}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #shTime{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:auto!important;padding:0!important;line-height:1.05;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
-.sh-top>#bMute2{grid-column:4}.sh-top>#bInfo{grid-column:5}
+.sh-top>#bPause{grid-column:4}.sh-top>#bMute2{grid-column:5}.sh-top>#bInfo{grid-column:6}
+#bPause{width:40px!important;height:40px!important;border-radius:50%!important;font:700 12px Fredoka,sans-serif!important;letter-spacing:-1px;padding:0!important}
+/* pause: the clock stops and the board is covered (so no free thinking time) */
+#pauseBox{position:fixed;left:0;right:0;bottom:0;top:var(--shTop,62px);z-index:24;display:none;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 50% 30%,#1d3a6b,#0b1d3a 70%);}
+#pauseBox.on{display:flex}
+#pauseBox>div{text-align:center;color:var(--ink);animation:pop .3s}
+#pauseBox .pzi{font:700 44px Fredoka,sans-serif;letter-spacing:-4px;color:var(--gold);margin-bottom:6px}
+#pauseBox h3{font:700 30px Fredoka,sans-serif;margin:0 0 6px}
+#pauseBox p{margin:0 0 22px;color:var(--mute);font-size:16px}
+#pauseBox .btn{min-width:200px}
 #shTime b{font:700 28px Fredoka,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 #shTime small{font:600 13px Fredoka,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
 #shTime small.over{color:#ff8a80}
@@ -749,9 +759,10 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 
 </style>
 <div class="sheet" id="sheet">
-  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
+  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bPause" aria-label="Pause">❚❚</button><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
   <div class="sh-body" id="shBody"></div>
   <div class="sh-foot"><div class="tools"><button id="tbUndo">Undo</button><button id="tbHint">Hint</button><button id="tbReset">Reset</button></div></div>
+  <div id="pauseBox"><div><div class="pzi">❚❚</div><h3>Paused</h3><p>The clock is stopped and the puzzle is hidden.</p><button class="btn" id="bResume">Resume</button></div></div>
   <div id="rulesBox"><div><h3 id="rbTitle"></h3><p id="rbText"></p><button class="btn" id="rbOk">Got it</button></div></div>
 </div>
 
@@ -1176,7 +1187,7 @@ function bestLine(m, el) {
 let lastTick = 0, lastSave = 0;
 // whole seconds only: once a second the open puzzle gains exactly 1 s (20 s with the test "fast clock")
 function tick() {
-  if (cur && !api.done && !document.hidden && !rulesOpen()) {   // the clock pauses while the instructions are open
+  if (cur && !api.done && !document.hidden && !rulesOpen() && !paused) {   // the clock pauses while the instructions are open
     st.times = st.times || {};
     st.times[cur] = (st.times[cur] || 0) + (st.test && st.fast ? 20000 : 1000);
     save();
@@ -1186,7 +1197,14 @@ function tick() {
     idleSnow = Math.min(innerHeight * .14, idleSnow + innerHeight * .14 / 150 * (st.test && st.fast ? 10 : 1));
   drawClock();
 }
-let idleSnow = 0;
+let idleSnow = 0, paused = false;
+function setPause(on) {
+  if (on && (!cur || api.done)) return;
+  paused = on; $("#pauseBox").classList.toggle("on", on);
+  if (on) { $("#sheet").style.setProperty("--shTop", $(".sh-top").getBoundingClientRect().bottom + "px"); try { blip(523, .12, "sine", .05, 0, 392); buzz(15); } catch (e) {} }
+  else { lastTick = Date.now(); try { blip(392, .12, "sine", .05, 0, 523); buzz(15); } catch (e) {} }
+  drawClock();
+}
 function drawClock() {
   const tot = totalMs(), left = limMs() - tot, done = st.solved.length === LOCKS.length;
   // snow piles up as the clock runs down: about a fifth of the screen at the limit, more if she's over
@@ -1236,7 +1254,7 @@ function openPuzzleNow(id) {
   $("#shTitle").textContent = l.name;
   const body = $("#shBody"); body.innerHTML = "";
   document.querySelectorAll("#sheet > .win").forEach(w => w.remove()); celebT.forEach(clearTimeout); celebT = [];
-  histNow = null;
+  histNow = null; paused = false; $("#pauseBox").classList.remove("on");
   api = BUILD[id](body, () => solved(id)) || {};
   api.done = false;
   // put back whatever she had on the board last time
@@ -1253,7 +1271,7 @@ function openPuzzleNow(id) {
 }
 let justSolved = null;
 function closeSheet() {
-  $("#sheet").classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("insheet"); cur = null;
+  $("#sheet").classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("insheet"); cur = null; if (paused) setPause(false);
   setTimeout(() => { if (!cur) $("#shBody").innerHTML = ""; }, 50);   // drop the closed puzzle's board (stops its garland/lights work)
   music("title");
   const j = justSolved; justSolved = null; drawLocks(j);
@@ -1457,6 +1475,8 @@ function showRules() { $("#rbTitle").textContent = $("#shTitle").textContent; $(
 const rulesOpen = () => $("#rulesBox").classList.contains("on");
 $("#bInfo").onclick = showRules;
 $("#rbOk").onclick = () => { $("#rulesBox").classList.remove("on"); lastTick = Date.now(); };
+$("#bPause").onclick = () => setPause(!paused);
+$("#bResume").onclick = () => setPause(false);
 const status = b => b.appendChild(el("p", "status"));
 const shake = e => { e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); };
 const flash = e => { e.classList.remove("hintflash"); void e.offsetWidth; e.classList.add("hintflash"); };
