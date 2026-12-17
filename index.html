@@ -1236,8 +1236,12 @@ function openPuzzleNow(id) {
   $("#shTitle").textContent = l.name;
   const body = $("#shBody"); body.innerHTML = "";
   document.querySelectorAll("#sheet > .win").forEach(w => w.remove()); celebT.forEach(clearTimeout); celebT = [];
+  histNow = null;
   api = BUILD[id](body, () => solved(id)) || {};
   api.done = false;
+  // put back whatever she had on the board last time
+  const saved = st.boards && st.boards[id];
+  if (saved && !st.solved.includes(id)) { try { if (api.restore) api.restore(saved); else if (histNow) histNow.load(saved); } catch (e) { delete st.boards[id]; } }
   $("#tbUndo").style.display = api.undo ? "" : "none";
   $("#rulesBox").classList.remove("on");
 
@@ -1331,6 +1335,7 @@ $("#bin").onclick = () => {
 
 function solved(id) {
   drawClock(); api.done = true; tools(); unlockSound();
+  if (st.boards) delete st.boards[id];
   if (SCRAPS.includes(id)) earnScrap(id);
   if (!st.solved.includes(id)) st.solved.push(id);
   if (!st.found.includes(id)) st.found.push(id);
@@ -1432,6 +1437,7 @@ function wipeAndReset() {
   const items = [...body.querySelectorAll(".board .cell, .word input, .scrap, .pp div.on, .dial div")].filter(e =>
     !e.classList.contains("giv") && !e.classList.contains("blk") && (e.value || e.textContent.trim() && !e.querySelector(".num") || e.style.background || e.classList.contains("scrap")));
   const id = cur, step = Math.max(18, Math.min(45, 700 / Math.max(1, items.length)));
+  if (st.boards && st.boards[id]) { delete st.boards[id]; save(); }   // a reset forgets the saved board too
   body.querySelectorAll(".board svg.path, .z svg polyline").forEach(e => e.style.transition = "opacity .4s");
   items.forEach((e, k) => setTimeout(() => { e.classList.add("wiped"); SFX.wipe(k % 20); }, k * step));
   setTimeout(() => { body.querySelectorAll(".board svg.path").forEach(e => e.style.opacity = 0); }, 120);
@@ -1456,13 +1462,23 @@ const shake = e => { e.classList.remove("shake"); void e.offsetWidth; e.classLis
 const flash = e => { e.classList.remove("hintflash"); void e.offsetWidth; e.classList.add("hintflash"); };
 const copy = v => JSON.parse(JSON.stringify(v));
 // history of states: save() after each change, undo() steps back one
+// undo history; it also keeps the board saved, so backing out of a puzzle (or closing the app) doesn't lose her moves
+let histNow = null;
 const mkHist = (get, set) => {
   const h = [copy(get())];
-  return {
-    save() { const s = copy(get()); if (JSON.stringify(s) !== JSON.stringify(h[h.length - 1])) h.push(s); },
-    undo() { if (h.length > 1) { h.pop(); set(copy(h[h.length - 1])); } }
+  return histNow = {
+    save() { const s = copy(get()); if (JSON.stringify(s) !== JSON.stringify(h[h.length - 1])) h.push(s); persistBoard(); },
+    undo() { if (h.length > 1) { h.pop(); set(copy(h[h.length - 1])); persistBoard(); } },
+    cur: () => copy(get()),
+    load(s) { h.length = 0; h.push(copy(s)); set(copy(s)); }
   };
 };
+function persistBoard() {
+  if (!cur || (api && api.done)) return;
+  const snap = api && api.snap ? api.snap() : histNow ? histNow.cur() : null;
+  if (snap == null) return;
+  st.boards = st.boards || {}; st.boards[cur] = snap; save();
+}
 const cellAt = (bd, n, e) => { const r = bd.getBoundingClientRect(); const c = Math.floor((e.clientX - r.left) / r.width * n), w = Math.floor((e.clientY - r.top) / r.height * n); return c >= 0 && c < n && w >= 0 && w < n ? w * n + c : null; };
 
 /* --- a string of Christmas lights around a grid board: lights up with progress, burns out on a mistake --- */
@@ -2056,6 +2072,12 @@ BUILD.climb = (b, done) => {
   mid.addEventListener("pointerup", end); mid.addEventListener("pointercancel", end);
   return {
     solve() { rows.forEach(x => x.i.value = x.w); evaluate(); setTimeout(() => { top.i.value = top.w; bot.i.value = bot.w; evaluate(); }, 900); },
+    restore(sv) {
+      sv.order.forEach(w => mid.appendChild(byWord(w).r)); rows.forEach((x, k) => x.i.value = sv.vals[k] || "");
+      clearDash(); if (rows.every(x => x.i.value.length === 4)) evaluate();
+      if (sv.top || sv.bot) setTimeout(() => { if (phase === "ends" && !fin) { top.i.value = sv.top; bot.i.value = sv.bot; if (top.i.value.length === 4 && bot.i.value.length === 4) evaluate(); H.load(H.cur()); } }, 950);
+      H.load(H.cur());
+    },
     undo: () => H.undo(),
     hint() {
       const list = phase === "mid" ? [...mid.children].map(r => rows.find(x => x.r === r)) : [top, bot];
@@ -2088,7 +2110,7 @@ BUILD.pinpoint = (b, done) => {
     if (fin) return;
     const v = inp.value.trim(); if (!v) return;
     if (rx.test(v)) { fin = true; shown = 5; draw(); GL.win(); inp.blur(); stt.textContent = P.pin.reveal; stt.className = "status"; done(); return; }
-    wrong.unshift(v); inp.value = ""; shake(gi);
+    wrong.unshift(v); inp.value = ""; shake(gi); setTimeout(persistBoard);
     if (shown < 5) shown++; else { stt.textContent = "Tap Hint if you're stuck."; stt.className = "status bad"; }
     draw();
   };
@@ -2097,8 +2119,10 @@ BUILD.pinpoint = (b, done) => {
   return {
     reveal: P.pin.reveal,
     solve() { inp.value = P.pin.answer; btn.click(); },
+    snap: () => ({shown, wrong: wrong.slice()}),
+    restore(sv) { shown = sv.shown || 1; wrong.length = 0; (sv.wrong || []).forEach(w => wrong.push(w)); draw(); },
     hint() {
-      if (shown < 5) { shown++; draw(); flash(grid.children[shown - 1]); return; }
+      if (shown < 5) { shown++; draw(); flash(grid.children[shown - 1]); persistBoard(); return; }
       const h = P.pin.hints;
       stt.textContent = "Hint: " + h[Math.min(hints++, h.length - 1)]; stt.className = "status";
     }
