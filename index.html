@@ -545,13 +545,15 @@ button{touch-action:manipulation}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #shTime{display:flex!important;flex-direction:column;align-items:center;justify-content:center;width:auto!important;padding:0!important;line-height:1.05;position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
 .sh-top>#bPause{grid-column:4}.sh-top>#bMute2{grid-column:5}.sh-top>#bInfo{grid-column:6}
-#bPause{width:40px!important;height:40px!important;border-radius:50%!important;font:700 12px Fredoka,sans-serif!important;letter-spacing:-1px;padding:0!important}
+#bPause{width:40px!important;height:40px!important;border-radius:50%!important;padding:0!important;display:grid;place-items:center}
+#bPause svg{width:17px;height:17px}
 /* pause: the clock stops and the board is covered (so no free thinking time) */
 #pauseBox{position:fixed;left:0;right:0;bottom:0;top:var(--shTop,62px);z-index:24;display:none;align-items:center;justify-content:center;padding:20px;
   background:radial-gradient(circle at 50% 30%,#1d3a6b,#0b1d3a 70%);}
 #pauseBox.on{display:flex}
 #pauseBox>div{text-align:center;color:var(--ink);animation:pop .3s}
-#pauseBox .pzi{font:700 44px Fredoka,sans-serif;letter-spacing:-4px;color:var(--gold);margin-bottom:6px}
+#pauseBox .pzi{color:var(--gold);margin-bottom:6px}
+#pauseBox .pzi svg{width:56px;height:56px}
 #pauseBox h3{font:700 30px Fredoka,sans-serif;margin:0 0 6px}
 #pauseBox p{margin:0 0 22px;color:var(--mute);font-size:16px}
 #pauseBox .btn{min-width:200px}
@@ -759,10 +761,10 @@ body.insheet #bMute{bottom:calc(84px + env(safe-area-inset-bottom));width:40px;h
 
 </style>
 <div class="sheet" id="sheet">
-  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bPause" aria-label="Pause">❚❚</button><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
+  <div class="sh-top"><button id="bBack" aria-label="Back to the box">←</button><h2 id="shTitle" class="sr"></h2><button id="bin2" aria-label="Note scraps collected"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 22 L34 22 L31 36 L9 36 Z" fill="#7a3f1c" stroke="#3a1c0a" stroke-width="2"/><path d="M11 21 L13 8 L27 6 L28 21" fill="#ffe680" stroke="#c9a227" stroke-width="1.5"/></svg><b id="binN2">0/5</b></button><div id="shTime"></div><button id="bPause" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.4" height="14" rx="1.4" fill="currentColor"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4" fill="currentColor"/></svg></button><button id="bMute2" aria-label="Music on or off">♪</button><button id="bInfo" aria-label="How to play">i</button></div>
   <div class="sh-body" id="shBody"></div>
   <div class="sh-foot"><div class="tools"><button id="tbUndo">Undo</button><button id="tbHint">Hint</button><button id="tbReset">Reset</button></div></div>
-  <div id="pauseBox"><div><div class="pzi">❚❚</div><h3>Paused</h3><p>The clock is stopped and the puzzle is hidden.</p><button class="btn" id="bResume">Resume</button></div></div>
+  <div id="pauseBox"><div><div class="pzi"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.4" height="14" rx="1.4" fill="currentColor"/><rect x="11.6" y="3" width="4.4" height="14" rx="1.4" fill="currentColor"/></svg></div><h3>Paused</h3><p>The clock is stopped and the puzzle is hidden.</p><button class="btn" id="bResume">Resume</button></div></div>
   <div id="rulesBox"><div><h3 id="rbTitle"></h3><p id="rbText"></p><button class="btn" id="rbOk">Got it</button></div></div>
 </div>
 
